@@ -11,3 +11,6 @@ wheels/
 
 # Embedding model (too large for git)
 docker/embedding/bge-large-zh-v1.5/
+
+# Runtime logs (generated, not source)
+logs/
