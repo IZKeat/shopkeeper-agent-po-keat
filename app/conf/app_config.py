@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from omegaconf import OmegaConf
+from dotenv import load_dotenv
 
 @dataclass
 class FileConfig:
@@ -67,6 +68,7 @@ CONF_DIR = Path(__file__).parent
 YAML_PATH = CONF_DIR / "app_config.yaml"
 
 def load_config():
+  load_dotenv()
   Structure = OmegaConf.structured(AppConfig)
   data = OmegaConf.load(YAML_PATH)
   Merge = OmegaConf.merge(AppConfig,data)

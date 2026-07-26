@@ -16,7 +16,7 @@ class MySQLClientManager:
         self.config = config
 
     def _get_url(self):
-        url = f"mysql+asyncmy://{self.config.user}:{self.config.password}@{self.config.host}:{self.config.port}/{self.config.database}?charset=utf8mb4"
+        url = f"mysql+aiomysql://{self.config.user}:{self.config.password}@{self.config.host}:{self.config.port}/{self.config.database}?charset=utf8mb4"
         return url
 
     def init(self):
