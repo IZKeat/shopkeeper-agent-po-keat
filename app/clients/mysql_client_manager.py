@@ -26,7 +26,7 @@ class MySQLClientManager:
     async def close(self):
         await self.engine.dispose()
 
-
+    
 meta_mysql_client_manager = MySQLClientManager(app_config.db_meta)
 dw_mysql_client_manager = MySQLClientManager(app_config.db_dw)  
 

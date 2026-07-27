@@ -26,10 +26,11 @@
 | 3 | 开发环境与基础服务 | `03-env-services` | ✅ 通过 |
 | 4 | 项目结构与配置管理 | `04-structure-config` | ✅ 通过 |
 | 5 | Qdrant 与 ES 接入 | `05-qdrant-es` | ✅ 通过 |
-| 6 | MySQL、Embedding 接入与日志 | `06-mysql-embedding-log` | ⬜ **下一章** |
-| 7 | 元数据知识库总览 | `07-metadata-base-overview` | ⬜ |
-| 8 | 表与字段同步到元数据库 | `08-metadata-table-column-sync` | ⬜ |
-| 9 | 字段与指标检索能力构建 | `09-metadata-retrieval-capability` | ⬜ |
+| 6 | MySQL、Embedding 接入与日志 | `06-mysql-embedding-log` | ✅ 通过 |
+| 6.5 | 配置密钥分离（.env / secrets） | - | ✅ 通过 |
+| 7 | 元数据知识库总览与构建入口 | `07-metadata-base-overview` | ✅ 通过 |
+| 8 | 表与字段同步到元数据库 | `08-metadata-table-column-sync` | ✅ 通过 |
+| 9 | 字段与指标检索能力构建 | `09-metadata-retrieval-capability` | ⬜ **下一章** 🔴 Qdrant 向量索引 |
 | 10 | 问数智能体工作流骨架 | `10-agent-workflow-skeleton` | ⬜ 🔴 LangGraph 核心 |
 | 11 | 关键词抽取与多路召回 | `11-agent-keyword-multi-recall` | ⬜ 🔴 |
 | 12 | 召回合并与上下文构建 | `12-agent-merge-retrievals` | ⬜ 🔴 |
@@ -40,7 +41,7 @@
 | 17 | 前后端联调与日志追踪 | `17-api-integration-logging` | ⬜ 终点 |
 
 > Ch10–14 是 🔴 手写重灾区（LangGraph 图/节点/SQL 循环），面试最爱问。
-> Ch4–9 打地基（配置、客户端、数据访问层）。
+> Ch4–9 打地基（配置、客户端、数据访问层、元数据知识库）。
 
 ---
 
@@ -125,20 +126,115 @@
 
 ---
 
-## ⬜ 下一步：Ch06 — MySQL、Embedding 接入与日志
+## ✅ Ch06 — MySQL、Embedding 接入与日志（已通过）
 
 **分支：** `06-mysql-embedding-log`
-**学习重点：** （开课前先查分支教程原文，不凭记忆编）
-**开场动作：** 开 Docker（mysql + embedding 要亮）→ 确认全角切了（Win+空格）→ 贴 `06-` 分支教程原文 + 答 gate 题，再动手
+
+**做了什么：**
+- U1 Embedding 客户端（TEI + bge-large-zh-v1.5）：四层关系（模型→TEI推理服务→客户端封装→业务调用）；懒连接延续 Ch05
+- U2 MySQL 客户端（SQLAlchemy 异步）：`MySQLClientManager`（engine + session_factory），`init()` 造 engine + sessionmaker，dw/meta 两个实例各注入 config
+- U3 日志系统（loguru + ContextVar）：`logger.remove → patch → add`，request_id 并发追踪
+
+**踩过的坑（别再犯）：**
+1. 库版本漂移：`HuggingFaceEndpointEmbeddings(model=URL)` 被 pydantic 拦（新版要模型ID不是URL）→ 用 `inspect.getsource()` 读本机源码 → 绕过 wrapper 直接 `AsyncInferenceClient(base_url=...)`
+2. 驱动被 Windows 拦：`asyncmy` DLL load failed（应用程序控制策略阻止）→ 换 `aiomysql`（纯 Python），只改连接串前缀 `mysql+asyncmy → mysql+aiomysql`
+3. 写完没保存（本章两次头号坑）：文件 0 字节 / 停在半截，import 不报错但走默认配置 → 铁律 存盘 → `dir` 看 Length + LastWriteTime；VS Code 开 auto save
+4. `await` 判据：去外部（DB/网络/磁盘）才 await；本地造对象/赋值不 await（`create_async_engine` 名带 async 但只造对象、不 await）
+
+**验收考了什么（全过）：**
+- Engine/Session/sessionmaker/pool_pre_ping 分工（engine 长期活=连接池，session 一次性=事务）
+- star schema（1 事实表 + 4 维度表，JOIN 接起来；对比 snowflake）
+- 为什么不用 print（信息不规范 + 目的地不灵活）
+- ContextVar 并发日志追踪（每条执行线各存各的值，普通全局变量会串）
+- rotation/retention（切 + 删，两个必须配套）
+
+---
+
+## ✅ Ch06.5 — 配置密钥分离（Secrets Management，已通过）
+
+**做了什么：**
+- 把 YAML 里的真密码抠进 `.env`，YAML 留占位符 `${oc.env:DB_PASSWORD}`
+- 铁律：先把 `.env` 写进 `.gitignore`，再往 `.env` 写密码（顺序反了 `git add .` 会泄露）
+- 密钥注入三环：`.env` → `load_dotenv()` 灌进 `os.environ` → OmegaConf 解析 `${oc.env:...}`；`load_dotenv()` 放 `load_config()` 第一行
+- `config.example.yaml` 模板给协作者（假值，进 git）
+
+**面试料：**
+- `.env` 不加密，"更安全"全靠进 `.gitignore` 永不上传
+- 结构公开、秘密私藏：YAML 装说明书（进 git），`.env` 装秘密值
+- git 历史里的密码：改当前文件删不掉老 commit → 密码 push 上过就当已泄露 → 真正止血是作废密码（改库密码），不是擦历史（擦不干净、性价比低）
+
+---
+
+## ✅ Ch07 — 元数据知识库总览与构建入口（已通过）
+
+**分支：** `07-metadata-base-overview`
+
+**做了什么：**
+- 建 `conf/meta_config.yaml`、`app/conf/meta_config.py`（四个 dataclass：ColumnConfig/TableConfig/MetricConfig/MetaConfig）
+- 入口骨架 `app/scripts/build_meta_knowledge.py`（argparse → 初始化两个 MySQL 客户端 → 建 repo → 建 service → 调 build → 关闭）
+- 服务层骨架 `app/services/meta_knowledge_service.py`（读配置 → 判断 tables/metrics 分支，具体入库留 Ch08）
+
+**面试料：**
+- 四类角色分工：配置文件（给人看）/ entities（给脚本看）/ models（给数据库看）/ mapper（两边转换）
+- 配置驱动："脚本负责怎么做，配置负责做哪些"（临时表/废弃表不该暴露给 Agent）
+- sync 字段控制的是"字段真实取值要不要额外同步进 ES"，不是"字段要不要进知识库"
+- 为什么入口脚本只调度不写逻辑（可复用性：API/测试也能调 service）
+
+---
+
+## ✅ Ch08 — 表与字段同步到元数据库（已通过）
+
+**分支：** `08-metadata-table-column-sync`
+
+**做了什么：**
+- 手写完整 `_save_tables_to_meta_db` 方法（本章 🔴 核心），三段链路跑通：
+  - 造 `TableInfo`（`id=table.name` 表名当唯一标识）→ 收进 list
+  - 外层开 dw session 查 `get_column_types(table.name)`（一次拿整表所有字段类型 dict）
+  - 内层 `for column` 造 `ColumnInfo` 8 属性（id=`f"{table.name}.{column.name}"`、type=`column_types[column.name]`、examples=dw查、role/description/alias=YAML）
+  - 循环外开 meta session + `async with session.begin()` 事务，`save_table_infos`/`save_column_infos` 落库
+- 修 `ListConfig is not JSON serializable`：alias 来自 OmegaConf 是 ListConfig → `OmegaConf.to_container(column.alias)` 剥壳
+- 测试块接真 factory（dw+meta 两个 `client_manager.init()` + `asyncio.run`）
+- **验库通过**：`table_info` 1 行、`column_info` 4 行，type/examples/alias/table_id 全对
+
+**踩过的坑（别再犯）：**
+1. 缩进定位：meta 落库块该在 for table 外（收集齐一次性落），连续错放循环内两次，靠数空格纠对 → 写循环内/外先问"每轮做一次 vs 全部完成后做一次"
+2. ListConfig 不能 JSON 序列化：OmegaConf 读出的 list 带框架壳，存 JSON 列不认 → `to_container` 剥壳（同族 Ch04 `to_object`）
+3. 名字手打大小写：`namw`（name）→ 类名/属性名一律复制
+4. 急着往下跳 gate 题：多次想跳概念题直接写代码，被拉回（gate 防"读懂却答不出"）
+5. "这是什么"套娃：table/columns/ListConfig 反复追问 → 解法"跑一遍 print 破想象"
+
+**验收考了什么（全过）：**
+- `get_column_types` 放外层（一次拿整表所有字段类型）、`get_column_values` 放内层（每字段查一次）—— 能批量拿的别循环里重复查
+- ColumnInfo.id 为什么拼 `表名.字段名`（真实数仓大量同名字段，拼表名防跨表撞车）
+- 来源分工：type/examples 机器可查（DW 补，避免和数仓脱节）；role/description/alias 业务语义（YAML 配）
+- 事务边界放 Service 层（表+字段一起成功/失败，出块自动 commit/回滚）；`add_all` ≠ 提交
+- 两个 session 连两个库（dw 只读、meta 写）不能共用
+
+**⚠️ 衔接 Ch09 的待补：**
+- 方法末尾没 `return column_info_entities_list`（教程版 `build()` 里 `column_infos = await self._save_tables_to_meta_db(...)` 拿返回值喂给 Qdrant/ES 步骤）→ Ch09 开场先补
+- `build(config_path)` 入口方法壳还没搭（目前只有 `_save_tables_to_meta_db`）
+
+---
+
+## ⬜ 下一步：Ch09 — 字段与指标检索能力构建（向量索引写入 Qdrant）
+
+**分支：** `09-metadata-retrieval-capability`
+**学习重点：** 复用 Ch08 造好的 `column_infos`，为字段建立向量索引写入 Qdrant（元数据知识库主线第二步）
+**开场动作：**
+1. `docker ps` 确认 5 容器（qdrant + embedding 必须亮）
+2. 确认全角切了（Win+空格）
+3. **先补 Ch08 待办**：`_save_tables_to_meta_db` 末尾加 `return column_info_entities_list`
+4. 贴 `09-` 分支教程原文 + 答 gate 题，再动手
 
 ---
 
 ## 我的规矩（每章提醒自己）
 
-**三条硬规矩：**
+**四条硬规矩：**
 1. 名字复制粘贴，不手打（变量名/dict key/模型 ID/collection 名/协议常量）
 2. 能跑出来的先跑再说，报错逐字读，归因指向报错原文那一行
 3. 贴原文不转述（报错、代码、输出全部原文，分开贴）
+4. 注释规范：先讲懂再固化（我先讲清"为什么这么设计" → Claude 再固化成规范注释）；写 why 不写 what；一律英文
 
 **代码标记：** 🟢 复制粘贴区 / 🔴 手写区（面试会问"为什么这样设计"的）/ 🟡 自己查区（dir / help / print）
 

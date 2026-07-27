@@ -1,0 +1,24 @@
+tables:
+  - name: dim_region
+    role: dim
+    description: Region dimension table, describes the geographic area where orders occur.
+    columns:
+      - name: region_id
+        role: primary_key
+        description: Unique identifier of the region.
+        alias: [region id, area id]
+
+      - name: province
+        role: dimension
+        description: The province where the order occurs.
+        alias: [province, state]
+
+      - name: region_name
+        role: dimension
+        description: The name of the large region the order belongs to, such as East China or South China.
+        alias: [region, area, zone]
+
+      - name: country
+        role: dimension
+        description: The country where the order occurs.
+        alias: [country, nation]
