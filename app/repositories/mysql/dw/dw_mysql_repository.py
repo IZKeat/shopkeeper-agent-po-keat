@@ -9,8 +9,9 @@ class DWMySQLRepository:
         result = await self.session.execute(text(sql))
         return {row.Field:row.Type for row in result.fetchall()}
 
-    async def get_column_values(self, table_name: str, column_name: str, limit: int):
-        sql = f"select distinct {column_name} from {table_name} limit {limit}"
+    async def get_column_values(self, table_name: str, column_name: str, limit: int | None = None):
+        limit_clause = f"limit {limit}" if limit is not None else ""
+        sql = f"select distinct {column_name} from {table_name} {limit_clause}"
         result = await self.session.execute(text(sql))
         return result.scalars().fetchall()
         
@@ -30,6 +31,9 @@ if __name__ == "__main__":
             print("types:", types)
             values = await repo.get_column_values("dim_region", "region_name", 10)
             print("values:", values)
+            all_values = await repo.get_column_values("dim_region", "region_name")
+            print("all_values count:", len(all_values))
+            print("all_values:", all_values)
 
     asyncio.run(test())
 

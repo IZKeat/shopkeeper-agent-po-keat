@@ -9,7 +9,7 @@ def create_es_client(config):
     return client
 
 if __name__ == "__main__":
-    config = load_config()
+    config = load_config() 
     client = create_es_client(config)
     print(client.info())
  

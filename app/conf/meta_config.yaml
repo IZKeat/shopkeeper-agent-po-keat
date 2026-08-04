@@ -7,18 +7,108 @@ tables:
         role: primary_key
         description: Unique identifier of the region.
         alias: [region id, area id]
+        sync: false
 
       - name: province
         role: dimension
         description: The province where the order occurs.
         alias: [province, state]
+        sync: true
 
       - name: region_name
         role: dimension
         description: The name of the large region the order belongs to, such as East China or South China.
         alias: [region, area, zone]
+        sync: true
 
       - name: country
         role: dimension
         description: The country where the order occurs.
         alias: [country, nation]
+        sync: true
+
+  - name: dim_customer
+    role: dim
+    description: Customer dimension table, describes customer attributes.
+    columns:
+      - name: customer_id
+        role: primary_key
+        description: Unique identifier of the customer.
+        alias: [customer id, buyer id]
+        sync: false
+
+      - name: member_level
+        role: dimension
+        description: Membership tier of the customer, such as Gold, Silver or Platinum.
+        alias: [membership level, member tier, VIP level]
+        sync: true
+
+  - name: dim_product
+    role: dim
+    description: Product dimension table, describes product attributes.
+    columns:
+      - name: product_id
+        role: primary_key
+        description: Unique identifier of the product.
+        alias: [product id, item id]
+        sync: false
+
+      - name: category
+        role: dimension
+        description: Category the product belongs to, such as Digital, Apparel or Food.
+        alias: [product category, item category]
+        sync: true
+
+  - name: fact_order
+    role: fact
+    description: Order fact table, stores one row per order with its amount and quantity.
+    columns:
+      - name: order_id
+        role: primary_key
+        description: Unique identifier of the order.
+        alias: [order id, order number]
+        sync: false
+
+      - name: region_id
+        role: foreign_key
+        description: Foreign key to dim_region, indicates where the order occurs.
+        alias: [region id]
+        sync: false
+
+      - name: customer_id
+        role: foreign_key
+        description: Foreign key to dim_customer, indicates who placed the order.
+        alias: [customer id]
+        sync: false
+
+      - name: product_id
+        role: foreign_key
+        description: Foreign key to dim_product, indicates which product was ordered.
+        alias: [product id]
+        sync: false
+
+      - name: order_amount
+        role: measure
+        description: Total transaction amount of the order.
+        alias: [sales amount, transaction amount, order total]
+        sync: false
+
+      - name: order_quantity
+        role: measure
+        description: Number of items purchased in the order.
+        alias: [quantity, item count, purchase count]
+        sync: false
+
+metrics:
+  - name: GMV
+    description: Gross Merchandise Value, the total transaction amount of all orders.
+    relevant_columns:
+      - fact_order.order_amount
+    alias: [gross merchandise value, total sales, total transaction amount]
+
+  - name: AOV
+    description: Average Order Value, the average transaction amount per order.
+    relevant_columns:
+      - fact_order.order_amount
+      - fact_order.order_id
+    alias: [average order value, average order amount, average basket size]
