@@ -13,35 +13,27 @@ class MetaMysqlRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    def save_table_infos(self, table_infos: list[TableInfo]):
-        models = []
+    async def save_table_infos(self, table_infos: list[TableInfo]):
         for table_info in table_infos:
             model = TableInfoMapper.to_model(table_info)
-            models.append(model)
-        self.session.add_all(models)
+            await self.session.merge(model)
 
 
-    def save_column_infos(self, column_infos: list[ColumnInfo]):
-        models = []
+    async def save_column_infos(self, column_infos: list[ColumnInfo]):
         for column_info in column_infos:
             model = ColumnInfoMapper.to_model(column_info)
-            models.append(model)
-        self.session.add_all(models)
+            await self.session.merge(model)
 
 
-    def save_metric_infos(self, metric_infos: list[MetricInfo]):
-        models = []
+    async def save_metric_infos(self, metric_infos: list[MetricInfo]):
         for metric_info in metric_infos:
             model = MetricInfoMapper.to_model(metric_info)
-            models.append(model)
-        self.session.add_all(models)
+            await self.session.merge(model)
 
-    def save_column_metrics(self,column_metrics: list[ColumnMetric]):
-        models = []
+    async def save_column_metrics(self,column_metrics: list[ColumnMetric]):
         for column_metric in column_metrics:
             model = ColumnMetricMapper.to_model(column_metric)
-            models.append(model)
-        self.session.add_all(models)
+            await self.session.merge(model)
 
     
 

@@ -1,49 +1,58 @@
-from elasticsearch import Elasticsearch
-from elasticsearch import helpers
+from dataclasses import asdict
+
+from elasticsearch import AsyncElasticsearch
+from elasticsearch.helpers import async_bulk
+from app.entities.value_info import ValueInfo
 
 
 class ValueESRepository:
     index_name = "value_info_index"
+    index_mappings = {
+        # 关闭动态映射，避免写入时偷偷生成不可控字段
+        "dynamic": False,
+        "properties": {
+            "id": {"type": "keyword"},
+            "value": {
+                "type": "text",
+                "analyzer": "ik_max_word",
+                "search_analyzer": "ik_smart"
+            },
+            "column_id": {"type": "keyword"}
+        }
+    }
 
-    def __init__(self, client: Elasticsearch):
+    def __init__(self, client: AsyncElasticsearch):
         self.client = client
 
-    def ensure_index(self):
-        if not self.client.indices.exists(index=self.index_name):
-            self.client.indices.create(
-                index=self.index_name,
-                body= {
-                    "mappings":{
-                        "properties":{
-                            "value":{
-                                "type":"text",
-                                "analyzer":"ik_max_word",
-                                "search_analyzer":"ik_smart"
-                                },
-                            "id":{"type":"keyword"},
-                            "table_name":{"type":"keyword"}
-                        }
-                
-                    }
-
-                }
+    async def ensure_index(self):
+        if not await self.client.indices.exists(index=self.index_name):
+            await self.client.indices.create(
+                index=self.index_name, mappings=self.index_mappings
             )
 
-    
-    def bulk_save(self, value_infos: list[dict]):
+
+    async def index(self, value_infos: list[ValueInfo]):
+        if not value_infos:
+            return
+
         actions = [{
+            "_id":value_info.id,
             "_index":self.index_name,
-            "_source":value_info}
+            "_source":asdict(value_info)}
             for value_info in value_infos
         ]
-        helpers.bulk(self.client, actions)
+        await async_bulk(self.client, actions)
 
 if __name__ == "__main__":
+    import asyncio
     from app.clients.es_connection import create_es_client
     from app.conf.app_config import load_config
 
-    config = load_config()
-    client = create_es_client(config)
-    repo = ValueESRepository(client)
-    repo.ensure_index()
-    print(client.indices.get(index=ValueESRepository.index_name))
+    async def test():
+        config = load_config()
+        client = create_es_client(config)
+        repo = ValueESRepository(client)
+        await repo.ensure_index()
+        print(await client.indices.get(index=ValueESRepository.index_name))
+
+    asyncio.run(test())
