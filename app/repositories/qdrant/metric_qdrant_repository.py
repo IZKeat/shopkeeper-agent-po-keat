@@ -1,4 +1,4 @@
-from qdrant_client import QdrantClient
+from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.conf.app_config import load_config
 import uuid
@@ -7,15 +7,15 @@ app_config = load_config()
 NAMESPACE = uuid.NAMESPACE_DNS
 
 
-class MetricQdrantRepository:                          # ← 改类名
-    collection_name = "metric_info_collection"         # ← 改 collection 名
+class MetricQdrantRepository:
+    collection_name = "metric_info_collection"
 
-    def __init__(self, client: QdrantClient):
+    def __init__(self, client: AsyncQdrantClient):
         self.client = client
 
-    def ensure_collection(self):
-        if not self.client.collection_exists(self.collection_name):
-            self.client.create_collection(
+    async def ensure_collection(self):
+        if not await self.client.collection_exists(self.collection_name):
+            await self.client.create_collection(
                 collection_name=self.collection_name,
                 vectors_config=VectorParams(
                     size=app_config.qdrant.embedding_size,
@@ -23,7 +23,7 @@ class MetricQdrantRepository:                          # ← 改类名
                 ),
             )
 
-    def upsert(self, ids, embeddings, payloads, batch_size=10):
+    async def upsert(self, ids, embeddings, payloads, batch_size=10):
         points = []
         for id, vector, payload in zip(ids, embeddings, payloads):
             points.append(PointStruct(
@@ -33,7 +33,7 @@ class MetricQdrantRepository:                          # ← 改类名
             ))
 
         for i in range(0, len(points), batch_size):
-            self.client.upsert(
+            await self.client.upsert(
                 collection_name=self.collection_name,
                 points=points[i:i+batch_size],
             )

@@ -1,17 +1,22 @@
-from elasticsearch import Elasticsearch
+from elasticsearch import AsyncElasticsearch
 from app.conf.app_config import load_config
 
 def create_es_client(config):
     host = config.es.host
     port = config.es.port
     url = f"http://{host}:{port}"
-    client = Elasticsearch(hosts=url)
+    client = AsyncElasticsearch(hosts=url)
     return client
 
 if __name__ == "__main__":
-    config = load_config() 
-    client = create_es_client(config)
-    print(client.info())
+    import asyncio
+
+    async def test():
+        config = load_config()
+        client = create_es_client(config)
+        print(await client.info())
+
+    asyncio.run(test())
  
     
 
