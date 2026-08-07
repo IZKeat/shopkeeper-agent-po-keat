@@ -54,9 +54,19 @@
 
 ## 当前停在哪
 
-**Ch11 · 分支 `11-agent-keyword-multi-recall`** — 关键词抽取 + 三路召回。
-交付：`extract_keywords` / `recall_column` / `recall_metric` / `recall_value` 四节点 + State/Context 扩展 + 三个 Repository 的 `search` 方法 + 三份 `.prompt`。
-**下一动作：** §3.1 §3.2 — 给 `DataAgentState` 加 4 字段（keywords + 三个 retrieved_*_infos）、给 `DataAgentContext` 加 4 工具字段。未开始。
+**Ch11.6.4 · 分支 `11-agent-keyword-multi-recall`** — 关键词抽取 + 三路召回。
+State/Context 扩展已完成：`DataAgentState` 加了 `keywords` + 三个 `retrived_*_infos`；`DataAgentContext` 加了 `column_repo`/`metric_repo`/`value_repo`/`embedding_client` 四个工具字段（顺手修了一个 bug：`metric_repo`/`column_repo` 的类型标注原来写反了）。
+
+**已完成：**
+- `extract_keywords`：jieba 分词 + `allowPOS` 过滤 + 原句兜底去重
+- `recall_column`：LCEL chain（`prompt | llm | JsonOutputParser`）扩展关键词 → 逐关键词转 embedding → Qdrant 相似度检索 → 按字段 id 去重
+- `ColumnQdrantRepository.search()`：`query_points` + `score_threshold=0.6` + `limit=20`，把 payload 还原成 `ColumnInfo`。真机测过：collection 里 57 个 point，查 "sales amount" 正确命中 `fact_order.order_amount`（同一字段因 name/description/alias 三份向量被命中 3 次，去重逻辑验证生效）
+
+**卡住的两个坑（教程查不到，记这里）：**
+1. `prompts/*.prompt` 三份都还是空文件。`extend_keywords_for_column_recall.prompt` 一空，LLM 收到空 prompt 会随便聊天，`JsonOutputParser` 直接炸 `OutputParserException`。
+2. **embedding client 类型对不上**：`context.py` 声明 `embedding_client: HuggingFaceEndpointEmbeddings`（有 `.aembed_query()`），但项目里唯一真实构造它的地方 `embedding_client_manager.py` 造的是 `huggingface_hub.AsyncInferenceClient`（只有 `.feature_extraction()`，没有 `.aembed_query()`）——跟 `meta_knowledge_service.py` 用的不是同一套接口。真机验证过：`AsyncInferenceClient` 调 `.aembed_query()` 直接 `AttributeError`。还没定怎么修（`recall_column` 改用 `.feature_extraction()`，还是让 `embedding_client_manager` 造一个真正的 `HuggingFaceEndpointEmbeddings`）。
+
+**下一动作：** 先解决上面两个坑，再写 `recall_metric` / `recall_value` 两个节点。
 
 ---
 

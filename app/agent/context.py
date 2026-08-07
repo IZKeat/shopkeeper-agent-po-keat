@@ -7,8 +7,8 @@ from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantReposit
 from langchain_huggingface import HuggingFaceEndpointEmbeddings
 
 class DataAgentContext(TypedDict):
-    metric_repo:ColumnQdrantRepository
-    column_repo:MetricQdrantRepository
+    metric_repo:MetricQdrantRepository
+    column_repo:ColumnQdrantRepository
     value_repo:ValueESRepository
     embedding_client:HuggingFaceEndpointEmbeddings
 
