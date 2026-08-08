@@ -14,7 +14,7 @@ async def recall_column(state: DataAgentState, runtime: Runtime[DataAgentContext
     writer = runtime.stream_writer
     writer("recall column message")
 
-    keyword = state["keywords"]
+    keywords = state["keywords"]
     query = state["query"]
 
     embedding_client = runtime.context["embedding_client"]
@@ -29,17 +29,17 @@ async def recall_column(state: DataAgentState, runtime: Runtime[DataAgentContext
     chain = prompt | llm |output_parser
     result = await chain.ainvoke({"query":query})
 
-    keywords = set(keyword + result)
+    keywords = set(keywords + result)
 
     column_info_maps:dict[str,ColumnInfo] = {}
     for keyword in keywords:
-        embedding = await embedding_client.aembed_query(keyword)
+        embedding = (await embedding_client.feature_extraction(text=keyword))[0].tolist()
         current_column_infos:list[ColumnInfo]=await column_qdrant_repository.search(embedding)
         for column_info in current_column_infos:
             if column_info.id not in column_info_maps:
                 column_info_maps[column_info.id] = column_info
 
-    retrived_column_infos:list[ColumnInfo]=list(column_info_maps.values())
+    retrieved_column_infos:list[ColumnInfo]=list(column_info_maps.values())
     logger.info(f"searched column message:{column_info_maps.keys()}")
     return {"retrieved_column_infos": retrieved_column_infos}
 

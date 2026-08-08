@@ -9,7 +9,7 @@ class DataAgentState(TypedDict):
     query: str  # Original user question; entry data read by every downstream node
     error: str  # Set when a node fails; drives conditional edges (correct vs execute), not just a crash log
     keywords:list[str]
-    retrived_value_infos:list[ValueInfo]
-    retrived_column_infos:list[ColumnInfo]
-    retrived_metric_infos:list[MetricInfo]
+    retrieved_value_infos:list[ValueInfo]
+    retrieved_column_infos:list[ColumnInfo]
+    retrieved_metric_infos:list[MetricInfo]
 

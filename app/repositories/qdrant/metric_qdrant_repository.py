@@ -2,6 +2,7 @@ from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.conf.app_config import load_config
 import uuid
+from app.entities.metric_info import MetricInfo
 
 app_config = load_config()
 NAMESPACE = uuid.NAMESPACE_DNS
@@ -37,3 +38,15 @@ class MetricQdrantRepository:
                 collection_name=self.collection_name,
                 points=points[i:i+batch_size],
             )
+
+    async def search(
+            self,embedding:list[float],score_threshold:float =0.6,limit:int=20,
+    ) ->list[MetricInfo]:
+        result = await self.client.query_points(
+            collection_name = self.collection_name,
+            query = embedding,
+            limit = limit,
+            score_threshold = score_threshold,
+        )
+
+        return [MetricInfo(**point.payload) for point in result.points]
