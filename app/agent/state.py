@@ -11,5 +11,30 @@ class DataAgentState(TypedDict):
     keywords:list[str]
     retrieved_value_infos:list[ValueInfo]
     retrieved_column_infos:list[ColumnInfo]
-    retrieved_metric_infos:list[MetricInfo]
+    retrieved_metric_infos:list[MetricInfo]    
+    table_infos: list[TableInfoState]  
+    metric_infos: list[MetricInfoState]
+
+class MetricInfoState(TypedDict):
+    name: str
+    description: str
+    relevant_columns: list[str]
+    alias: list[str]
+
+
+class ColumnInfoState(TypedDict):
+    name: str
+    type: str
+    role: str
+    examples: list
+    description: str
+    alias: list[str]
+
+
+class TableInfoState(TypedDict):
+    name: str
+    role: str
+    description: str
+    columns: list[ColumnInfoState]
+
 

@@ -11,4 +11,6 @@ class DataAgentContext(TypedDict):
     column_repo:ColumnQdrantRepository
     value_repo:ValueESRepository
     embedding_client:AsyncInferenceClient
+    meta_mysql_repository: MetaMySQLRepository
+    
 
