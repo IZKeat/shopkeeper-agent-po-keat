@@ -17,6 +17,13 @@ from app.agent.nodes.generate_sql import generate_sql
 from app.agent.nodes.validate_sql import validate_sql
 from app.agent.nodes.correct_sql import correct_sql
 from app.agent.nodes.run_sql import run_sql
+from app.clients.embedding_client_manager import embedding_client_manager
+from app.clients.qdrant_connection import create_qdrant_client
+from app.clients.es_connection import create_es_client
+from app.conf.app_config import load_config
+from app.repositories.qdrant.column_qdrant_repository import ColumnQdrantRepository
+from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantRepository
+from app.repositories.elasticsearch.value_es_repository import ValueESRepository
 
 graph_builder = StateGraph(
     state_schema=DataAgentState,
@@ -65,12 +72,37 @@ graph = graph_builder.compile()
 if __name__ == "__main__":
 
     async def test():
-        state = DataAgentState()
-        context = DataAgentContext()
+        """本地调试关键词抽取和三路召回链路"""
+
+        config = load_config()
+
+        # 字段/指标召回依赖 Qdrant 和 Embedding，字段取值召回依赖 Elasticsearch
+        embedding_client_manager.init()
+        qdrant_client = create_qdrant_client(config)
+        es_client = create_es_client(config)
+
+        column_repo = ColumnQdrantRepository(qdrant_client)
+        metric_repo = MetricQdrantRepository(qdrant_client)
+        value_repo = ValueESRepository(es_client)
+
+        # 当前只需要传入原始问题，后续节点会逐步把 keywords 和召回结果写回 state
+        state = DataAgentState(query="统计华北地区的销售总额")
+        context = DataAgentContext(
+            column_repo=column_repo,
+            metric_repo=metric_repo,
+            value_repo=value_repo,
+            embedding_client=embedding_client_manager.client,
+        )
+
+        # stream_mode="custom" 会接收各节点通过 runtime.stream_writer 写出的进度信息
         async for chunk in graph.astream(
             input=state, context=context, stream_mode="custom"
         ):
             print(chunk)
+
+        # 关闭显式创建的异步客户端，避免本地调试时连接资源悬挂
+        await qdrant_client.close()
+        await es_client.close()
 
     asyncio.run(test())
 

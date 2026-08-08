@@ -43,6 +43,22 @@ class ValueESRepository:
         ]
         await async_bulk(self.client, actions)
 
+    async def search(
+            self,keywords:str,score_threshold:float=0.6,limit:int=20
+    ) ->list[ValueInfo]:
+        resp = await self.client.search(
+            index=self.index_name,
+            query={
+                "match":{
+                    "value":keywords
+                }
+            },
+            size=limit,
+            min_score=score_threshold,
+        )
+
+        return [ValueInfo(**hit["_source"]) for hit in resp["hits"]["hits"]]
+
 if __name__ == "__main__":
     import asyncio
     from app.clients.es_connection import create_es_client

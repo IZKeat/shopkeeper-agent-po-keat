@@ -1,7 +1,9 @@
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.conf.app_config import load_config
+from app.entities.column_info import ColumnInfo
 import uuid
+
 
 app_config = load_config()
 NAMESPACE = uuid.NAMESPACE_DNS
@@ -47,6 +49,21 @@ class ColumnQdrantRepository:
                 collection_name=self.collection_name,
                 points=points[i:i+batch_size],
             )
+
+    async def search(
+            self,embedding:list[float],score_threshold:float =0.6,limit:int = 20
+    ) -> list[ColumnInfo]:
+        result = await self.client.query_points(
+            collection_name = self.collection_name,
+            query=embedding,
+            limit=limit,
+            score_threshold=score_threshold,
+
+        )
+        # Points only carry the raw payload dict; rebuild ColumnInfo so callers
+        # get the same type the rest of the pipeline (state, recall_column) expects.
+        return [ColumnInfo(**point.payload) for point in result.points]
+
 
 
 if __name__ == "__main__":
