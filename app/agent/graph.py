@@ -18,9 +18,11 @@ from app.agent.nodes.validate_sql import validate_sql
 from app.agent.nodes.correct_sql import correct_sql
 from app.agent.nodes.run_sql import run_sql
 from app.clients.embedding_client_manager import embedding_client_manager
+from app.clients.mysql_client_manager import meta_mysql_client_manager
 from app.clients.qdrant_connection import create_qdrant_client
 from app.clients.es_connection import create_es_client
 from app.conf.app_config import load_config
+from app.repositories.mysql.meta.meta_mysql_repository import MetaMysqlRepository
 from app.repositories.qdrant.column_qdrant_repository import ColumnQdrantRepository
 from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantRepository
 from app.repositories.elasticsearch.value_es_repository import ValueESRepository
@@ -87,22 +89,31 @@ if __name__ == "__main__":
 
         # 当前只需要传入原始问题，后续节点会逐步把 keywords 和召回结果写回 state
         state = DataAgentState(query="统计华北地区的销售总额")
-        context = DataAgentContext(
-            column_repo=column_repo,
-            metric_repo=metric_repo,
-            value_repo=value_repo,
-            embedding_client=embedding_client_manager.client,
-        )
 
-        # stream_mode="custom" 会接收各节点通过 runtime.stream_writer 写出的进度信息
-        async for chunk in graph.astream(
-            input=state, context=context, stream_mode="custom"
-        ):
-            print(chunk)
+        # 合并节点需要从 Meta MySQL 按 id 反查字段、表和主外键，session 要在
+        # 整个图运行期间保持打开，所以把 astream 也放进 async with 块里
+        meta_mysql_client_manager.init()
+        async with meta_mysql_client_manager.session_factory() as meta_session:
+            meta_mysql_repository = MetaMysqlRepository(meta_session)
+
+            context = DataAgentContext(
+                column_repo=column_repo,
+                metric_repo=metric_repo,
+                value_repo=value_repo,
+                embedding_client=embedding_client_manager.client,
+                meta_mysql_repository=meta_mysql_repository,
+            )
+
+            # stream_mode="custom" 会接收各节点通过 runtime.stream_writer 写出的进度信息
+            async for chunk in graph.astream(
+                input=state, context=context, stream_mode="custom"
+            ):
+                print(chunk)
 
         # 关闭显式创建的异步客户端，避免本地调试时连接资源悬挂
         await qdrant_client.close()
         await es_client.close()
+        await meta_mysql_client_manager.close()
 
     asyncio.run(test())
 
