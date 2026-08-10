@@ -1,7 +1,11 @@
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
 
 class DWMySQLRepository:
-    def __init__(self,session):
+    """Responsible for querying the actual table structure and sample field values of the data warehouse"""
+
+    def __init__(self, session: AsyncSession):
         self.session = session
 
     async def get_column_types(self, table_name: str) -> dict[str, str]:
@@ -14,7 +18,26 @@ class DWMySQLRepository:
         sql = f"select distinct {column_name} from {table_name} {limit_clause}"
         result = await self.session.execute(text(sql))
         return result.scalars().fetchall()
-        
+
+    async def get_db_info(self):
+        """Read the dialect and version of the current data warehouse database, for use in SQL generation prompts"""
+
+        sql = "select version()"
+        result = await self.session.execute(text(sql))
+        version = result.scalar()
+
+        # dialect comes from the database dialect currently bound to the SQLAlchemy session, e.g. mysql
+        dialect = self.session.bind.dialect.name
+        return {"dialect": dialect, "version": version}
+
+    async def validate(self,sql:str):
+        sql = f"explain {sql}"
+        await self.session.execute(text(sql))
+
+    async def run(self,sql:str):
+        result = await self.session.execute(text(sql))
+        return [dict(row) for row in result.mappings().fetchall()]
+
 
 
 

@@ -23,9 +23,11 @@ from app.clients.qdrant_connection import create_qdrant_client
 from app.clients.es_connection import create_es_client
 from app.conf.app_config import load_config
 from app.repositories.mysql.meta.meta_mysql_repository import MetaMysqlRepository
+from app.repositories.mysql.dw.dw_mysql_repository import DWMySQLRepository
 from app.repositories.qdrant.column_qdrant_repository import ColumnQdrantRepository
 from app.repositories.qdrant.metric_qdrant_repository import MetricQdrantRepository
 from app.repositories.elasticsearch.value_es_repository import ValueESRepository
+from app.clients.mysql_client_manager import MySQLClientManager,dw_mysql_client_manager,meta_mysql_client_manager
 
 graph_builder = StateGraph(
     state_schema=DataAgentState,
@@ -74,11 +76,11 @@ graph = graph_builder.compile()
 if __name__ == "__main__":
 
     async def test():
-        """本地调试关键词抽取和三路召回链路"""
+        """Local debugging for keyword extraction and the three-way recall pipeline"""
 
         config = load_config()
 
-        # 字段/指标召回依赖 Qdrant 和 Embedding，字段取值召回依赖 Elasticsearch
+        # Column/metric recall depends on Qdrant and embedding; value recall depends on Elasticsearch
         embedding_client_manager.init()
         qdrant_client = create_qdrant_client(config)
         es_client = create_es_client(config)
@@ -87,14 +89,21 @@ if __name__ == "__main__":
         metric_repo = MetricQdrantRepository(qdrant_client)
         value_repo = ValueESRepository(es_client)
 
-        # 当前只需要传入原始问题，后续节点会逐步把 keywords 和召回结果写回 state
+        # Only the raw query needs to be passed in for now; later nodes will progressively write keywords and recall results back to state
         state = DataAgentState(query="统计华北地区的销售总额")
 
-        # 合并节点需要从 Meta MySQL 按 id 反查字段、表和主外键，session 要在
-        # 整个图运行期间保持打开，所以把 astream 也放进 async with 块里
+        # The merge node needs to look up columns, tables, and primary/foreign keys by id from Meta MySQL,
+        # and add_extra_context/validate_sql/run_sql need the data warehouse, so both sessions must stay
+        # open for the whole graph run — that's why astream is also placed inside the async with block
         meta_mysql_client_manager.init()
-        async with meta_mysql_client_manager.session_factory() as meta_session:
+        dw_mysql_client_manager.init()
+
+        async with (
+            meta_mysql_client_manager.session_factory() as meta_session,
+            dw_mysql_client_manager.session_factory() as dw_session,
+        ):
             meta_mysql_repository = MetaMysqlRepository(meta_session)
+            dw_mysql_repository = DWMySQLRepository(dw_session)
 
             context = DataAgentContext(
                 column_repo=column_repo,
@@ -102,18 +111,20 @@ if __name__ == "__main__":
                 value_repo=value_repo,
                 embedding_client=embedding_client_manager.client,
                 meta_mysql_repository=meta_mysql_repository,
+                dw_mysql_repository=dw_mysql_repository,
             )
 
-            # stream_mode="custom" 会接收各节点通过 runtime.stream_writer 写出的进度信息
+            # stream_mode="custom" receives the progress messages each node writes via runtime.stream_writer
             async for chunk in graph.astream(
                 input=state, context=context, stream_mode="custom"
             ):
                 print(chunk)
 
-        # 关闭显式创建的异步客户端，避免本地调试时连接资源悬挂
+        # Close explicitly created async clients to avoid dangling connections during local debugging
         await qdrant_client.close()
         await es_client.close()
         await meta_mysql_client_manager.close()
+        await dw_mysql_client_manager.close()
 
     asyncio.run(test())
 

@@ -1,10 +1,61 @@
+import yaml
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import PromptTemplate
 from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
+from app.agent.llm import llm
 from app.agent.state import DataAgentState
-import asyncio
+from app.core.log import logger
+from app.prompt.prompt_loader import load_prompt
+
 
 async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]):
     writer = runtime.stream_writer
     writer("Correcting SQL")
-    await asyncio.sleep(0.5)
+
+    # Correcting SQL still needs the full context, to avoid the model only
+    # fixing syntax based on the error while accidentally dropping business semantics
+    table_infos = state["table_infos"]
+    metric_infos = state["metric_infos"]
+    date_info = state["date_info"]
+    db_info = state["db_info"]
+    query = state["query"]
+
+    # sql is the candidate SQL to be corrected, error is the specific error
+    # message returned by the database EXPLAIN
+    sql = state["sql"]
+    error = state["error"]
+
+    prompt = PromptTemplate(
+        template=load_prompt("correct_sql"),
+        input_variables=[
+            "table_infos",
+            "metric_infos",
+            "date_info",
+            "db_info",
+            "query",
+            "sql",
+            "error",
+        ],
+    )
+
+    output_parser = StrOutputParser()
+    chain = prompt | llm | output_parser
+
+    result = await chain.ainvoke(
+        {
+            # Consistent with the generate node: use YAML to provide the model
+            # with stable, readable structured context
+            "table_infos": yaml.dump(table_infos, allow_unicode=True, sort_keys=False),
+            "metric_infos": yaml.dump(metric_infos, allow_unicode=True, sort_keys=False),
+            "date_info": yaml.dump(date_info, allow_unicode=True, sort_keys=False),
+            "db_info": yaml.dump(db_info, allow_unicode=True, sort_keys=False),
+            "query": query,
+            "sql": sql,
+            "error": error,
+        }
+    )
+
+    logger.info(f"Corrected SQL: {result}")
+    return {"sql": result}
