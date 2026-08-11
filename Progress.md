@@ -29,12 +29,12 @@
 | 9 | 字段与指标检索能力构建 | `09-metadata-retrieval-capability` | ✅ |
 | 10 | 问数智能体工作流骨架 | `10-agent-workflow-skeleton` | ✅ |
 | 11 | 关键词抽取与多路召回 | `11-agent-keyword-multi-recall` | ✅ |
-| **12** | **召回合并与上下文构建** | `12-agent-merge-retrievals` | 🔲 **下一章** |
-| 13 | SQL 生成前的过滤补全 | `13-agent-filter-extra-context` | 🔲 |
-| 14 | SQL 生成与执行闭环 | `14-agent-sql-loop` | 🔲 核心中的核心 |
-| 15 | API 基础与 FastAPI | `15-api-streaming-basics` | 🔲 |
-| 16 | 查询接口与依赖组装 | `16-api-query-service` | 🔲 |
-| 17 | 前后端联调与日志追踪 | `17-api-integration-logging` | 🔲 终点 |
+| 12 | 召回合并与上下文构建 | `12-agent-merge-retrievals` | ✅ |
+| 13 | SQL 生成前的过滤补全 | `13-agent-filter-extra-context` | ✅ |
+| 14 | SQL 生成与执行闭环 | `14-agent-sql-loop` | ✅ 核心中的核心 |
+| 15 | API 基础与 FastAPI | `15-api-streaming-basics` | ✅ |
+| 16 | 查询接口与依赖组装 | `16-api-query-service` | ✅ |
+| 17 | 前后端联调与日志追踪 | `17-api-integration-logging` | ✅ 终点 |
 
 > Ch11–14 是 🔴 手写重灾区（LangGraph 节点/召回/SQL 循环），面试最爱问。
 
@@ -51,28 +51,16 @@
 5. **ES 幂等已修**：`_id` 直接用 `value_info.id`（service 层组装 `ValueInfo` 时已经是 `f"{column_info.id}.{value}"`，本身就唯一，不用再拼一次 value），重跑覆盖不累加，两次 build 都 count=22 验过。
 6. **embedding_client 接口最终定案：`.feature_extraction()`，不是 `.aembed_query()`**（教程用的是 `HuggingFaceEndpointEmbeddings`，本项目没走这条路）。`embedding_client_manager.init()` 造的是 `huggingface_hub.AsyncInferenceClient`，全项目唯一真实存在的 embedding 接口就是 `.feature_extraction(text=...)`（chapter 9 `meta_knowledge_service.py` 已验证在用）。`recall_column`/`recall_metric` 改成跟 chapter 9 同一套调用方式：`(await embedding_client.feature_extraction(text=keyword))[0].tolist()`（真机探测过：单条 text 传字符串，返回 shape `(1, 1024)` 的 numpy array，要 `[0]` 取第一行再转 list）。`context.py` 里 `embedding_client` 的类型标注同步从 `HuggingFaceEndpointEmbeddings` 改成 `AsyncInferenceClient`。**没有改 `embedding_client_manager`**，避免动到 chapter 9 已经验证过的构建链路。
 7. **`prompts/*.prompt` 三份内容是自己写的，教程没给全文**，只给了 §11.9 值召回那份的约束描述（只输出取值层面内容、禁止字段名表名指标 SQL、可以输出枚举值/实体/时间语义词/角色人群标签）。三份统一走「LLM 直接输出 JSON 字符串数组，不要任何解释或 markdown 代码块」的格式约定，跟 `JsonOutputParser` + `keywords + result`（list 拼接）的代码强绑定——prompt 格式一旦不是纯 JSON 数组就会在这里炸。
+8. **`main.py` 结尾那段 `if __name__ == "__main__": main()` 直接删掉了**，不是修好它。这是 `uv init` 脚手架留下的死代码，ch17 加 middleware 那次提交把 `main()` 换成了 FastAPI app 但没清理调用处，执行到会 `NameError`（实际没被执行到，因为项目一直用 `uv run fastapi dev main.py` 启动）。教程给的参考 `main.py` 本来就没有这段，所以直接删。
+9. **`validate_sql` 的 `progress.status` 在 EXPLAIN 失败时写的是 `"error"`，不是 `"success"`**——教程原文没规定这个细节，只说了这个节点不能 `raise`（业务分支，交给 `correct_sql` 修）。但节点不 raise 不代表前端就该看到"成功"，标 `error` 能让前端在 `correct_sql` 介入前先把这一步显示为失败，比默默报 success 更符合直觉。判断依据仍然是 `dw_mysql_repository.validate()` 抛不抛异常，不 raise 这个行为本身没变。
 
 ---
 
 ## 当前停在哪
 
-**Ch12 · 分支待开（还在 `11-agent-keyword-multi-recall` 上）** — Chapter 11（关键词抽取 + 三路召回）已跑通验证，下一步是 Ch12 召回合并与上下文构建，节点是 `merge_retrieved_info`（目前还是 ch10 留下的占位实现，只 `sleep(0.5)` 不做事）。
+**全部 18 章（Ch0–Ch17）已完成。** 项目端到端跑通：自然语言问题 → 关键词抽取 → 三路召回（字段/指标/取值）→ 合并补全 → 过滤压缩 → 补充日期/db 上下文 → 生成 SQL → 校验/校正 → 执行 → SSE 流式返回，前端能拿到统一的 `progress`/`result`/`error` 三类消息，并发请求可按 `request_id` 在日志里串起完整链路。
 
-**Ch11 收尾（§11.7 两个坑已解决，§11.9 端到端验证已跑过）：**
-- 两个坑修法见上面「偏离教程处」#6 #7（embedding 接口改用 `.feature_extraction()` + 三份 prompt 内容自己写的 JSON 数组格式）
-- `graph.py` 的 `__main__` 测试入口按教程思路重写，但字段名/客户端构造方式改成跟本项目实际代码对齐（`column_repo`/`metric_repo`/`value_repo` 而不是教程的 `column_qdrant_repository` 等；用 `create_qdrant_client`/`create_es_client`/`embedding_client_manager` 而不是教程写的 manager 名）
-- 实测命令：`uv run python -m app.agent.graph`，query="统计华北地区的销售总额"，全链路（含 ch12+ 占位节点）无报错跑完。抽取关键词 → 三路召回 writer 消息都出现；字段取值召回命中 `dim_region.region_name.华北`；字段召回命中 4 个地区相关字段（`region_name`/`region_id`/`province`/`fact_order.region_id`，没命中 `order_amount`，教程原文也说明"召回不全是正常的，交给后面过滤压缩"）；指标召回命中 `GMV`（教程示例还多命中一个 `AOV`，同理正常）
-- 顺手发现一个不影响功能的小噪音：`recall_column`/`recall_metric`/`recall_value` 三个节点的 `writer(...)` 提示文案中英文混用、风格不统一（"recall column message" / "Recalling metric info" / "Recalling column values"），之后有空可以统一成一种语言
-
-**已完成的三个节点（结构回顾）：**
-- `extract_keywords`：jieba 分词 + `allowPOS` 过滤 + 原句兜底去重
-- `recall_column`：LCEL chain 扩展关键词 → 逐关键词转 embedding → Qdrant 相似度检索 → 按字段 id 去重
-- `recall_metric`：跟 `recall_column` 同一套骨架，查 `MetricQdrantRepository`
-- `recall_value`：字段取值走 ES 不走 Qdrant，查 `ValueESRepository`，不需要 embedding_client
-
-**下一动作：**
-- 开 Ch12 —— 把 `retrieved_column_infos`/`retrieved_metric_infos`/`retrieved_value_infos` 三路结果合并成更适合 SQL 生成用的结构化上下文，实现 `merge_retrieved_info` 节点
-- Chapter 11 已经跑通，可以考虑先把 `11-agent-keyword-multi-recall` 合并到 main，再从 main 切 `12-agent-merge-retrievals`
+Ch17（前后端联调与日志追踪，教程最后一章）实测：起后端后用真实查询「统计华北地区的销售总额」跑通全链路，拿到 `{"type": "result", "data": [{"销售总额": 41099.5}]}`；把 `mysql` 容器停掉验证过报错路径，确认异常会正确变成 `{"type": "error", "message": "..."}` 而不是卡死或 500；两个并发请求验证过 `request_id` 隔离，日志按 id 过滤后每个请求都是干净的完整节点链路，无交叉污染。
 
 ---
 
@@ -88,6 +76,12 @@
 - **Ch09** 检索能力：字段→Qdrant(57 point)、取值→ES(22 doc)、指标→Qdrant+meta；幂等一套原理两处落地
 - **Ch10** 工作流骨架：`DataAgentState`(query/error) + `DataAgentContext`(pass 占位) + 节点占位 + graph 组装，`uv run python -m app.agent.graph` 流式进度跑通
 - **Ch11** 关键词抽取与多路召回：`extract_keywords`(jieba) + `recall_column`/`recall_metric`(Qdrant+embedding) + `recall_value`(ES) 三节点全部写完并端到端验证过；两个环境坑（空 prompt、embedding 接口不对）已解决，详见「偏离教程处」#6 #7
+- **Ch12** 召回合并与上下文构建：`merge_retrieved_info` 把三路召回结果去重合并，按 `table_id` 分组，回填每张表的主外键字段（向量召回容易漏掉语义不强的外键），组装成 `TableInfoState`/`MetricInfoState` 给下游用
+- **Ch13** SQL 生成前的过滤补全：`filter_metric`/`filter_table` 用 LLM 把 ch12 合并出的宽表信息压缩到跟本次问题相关的子集；`add_extra_context` 补充当前日期/星期/季度 + 数据库方言/版本信息
+- **Ch14** SQL 生成与执行闭环（核心中的核心）：`generate_sql` 用 YAML 序列化上下文喂给 LLM 生成 SQL；`validate_sql` 用 `explain` 校验语法，成功走 `run_sql`、失败走 `correct_sql`；`correct_sql` 带着原始错误信息回炉重新生成；`run_sql` 真正执行并拿到结果行
+- **Ch15** API 基础与 FastAPI：搭出 `app/api/` 骨架（`query_router`/`query_schema`），`dependencies.py`/`lifespan.py`/`query_service.py` 先留空壳
+- **Ch16** 查询接口与依赖组装：`dependencies.py` 组装出 `QueryService` 需要的完整依赖图（各 repository + embedding client + MySQL session）；`lifespan.py` 补上 ES/Qdrant 两个 client manager 的启停；`query_router.py`/`query_service.py` 把 graph 的 `astream` 接到 `StreamingResponse`
+- **Ch17** 前后端联调与日志追踪：12 个节点统一改成 `{"type":"progress","step":...,"status":"running"/"success"/"error"}` 协议 + `try/except/raise`（`validate_sql` 例外，不 raise，见「偏离教程处」#9）；补上 `run_sql` 一直缺失的 `{"type":"result",...}` 帧；`main.py` 加 `request_id` middleware，串联已有的 `ContextVar` + loguru 注入。三项端到端实测（正常/报错/并发）见上方「当前停在哪」
 
 ---
 
