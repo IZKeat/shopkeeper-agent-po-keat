@@ -10,36 +10,43 @@ from app.core.log import logger
 from app.prompt.prompt_loader import load_prompt
 
 async def filter_table(state: DataAgentState, runtime: Runtime[DataAgentContext]):
+    step = "过滤表信息"
     writer = runtime.stream_writer
-    writer("Filtering table info")
+    writer({"type": "progress", "step": step, "status": "running"})
 
-    query = state["query"]
-    table_infos  = state["table_infos"]
+    try:
+        query = state["query"]
+        table_infos  = state["table_infos"]
 
-    prompt = PromptTemplate(
-        template=load_prompt("filter_table_info"),
-        input_variables=["query","table_infos"]
-    )
+        prompt = PromptTemplate(
+            template=load_prompt("filter_table_info"),
+            input_variables=["query","table_infos"]
+        )
 
-    output_parser = JsonOutputParser()
-    chain = prompt | llm | output_parser
-    result = await chain.ainvoke(
-        {"query":query,
-         "table_infos":yaml.dump(table_infos, allow_unicode=True, sort_keys=False),}
-    )
+        output_parser = JsonOutputParser()
+        chain = prompt | llm | output_parser
+        result = await chain.ainvoke(
+            {"query":query,
+             "table_infos":yaml.dump(table_infos, allow_unicode=True, sort_keys=False),}
+        )
 
-    filter_table_infos:list[TableInfoState]=[]
-    for table_info in table_infos:
-        if table_info["name"] in result:
-            table_info["columns"]=[
-                column_info
-                for column_info in table_info["columns"]
-                if column_info["name"] in result[table_info["name"]]
-            ]
-            filter_table_infos.append(table_info)
+        filter_table_infos:list[TableInfoState]=[]
+        for table_info in table_infos:
+            if table_info["name"] in result:
+                table_info["columns"]=[
+                    column_info
+                    for column_info in table_info["columns"]
+                    if column_info["name"] in result[table_info["name"]]
+                ]
+                filter_table_infos.append(table_info)
 
-    logger.info(f"filtered table infos: {[filter_table_info["name"] for filter_table_info in filter_table_infos]}")
-    return {"table_infos": filter_table_infos}
+        logger.info(f"filtered table infos: {[filter_table_info["name"] for filter_table_info in filter_table_infos]}")
+        writer({"type": "progress", "step": step, "status": "success"})
+        return {"table_infos": filter_table_infos}
+    except Exception as e:
+        logger.error(f"{step} failed: {e}")
+        writer({"type": "progress", "step": step, "status": "error"})
+        raise
 
     
 
