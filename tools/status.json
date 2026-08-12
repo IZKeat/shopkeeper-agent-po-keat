@@ -1,0 +1,713 @@
+{
+  "Progress.md": {
+    "final_risk_level": "low",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "low"
+  },
+  "README.md": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "low"
+  },
+  "app/agent/context.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/graph.py": {
+    "final_risk_level": "high",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "yes",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/llm.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/add_extra_context.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/correct_sql.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/extract_keywords.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/filter_metric.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/filter_table.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/generate_sql.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/merge_retrieved_info.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/recall_column.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/recall_metric.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/recall_value.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/run_sql.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/nodes/validate_sql.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/agent/state.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/api/dependencies.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/api/lifespan.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/api/routers/query_router.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/api/schema/query_schema.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/clients/embedding_client_manager.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/clients/es_client_manager.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/clients/es_connection.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/clients/mysql_client_manager.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/clients/qdrant_client_manager.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/clients/qdrant_connection.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/conf/app_config.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/conf/app_config.yaml": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/conf/config.example.yaml": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/conf/meta_config.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/conf/meta_config.yaml": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/core/context.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/core/log.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/entities/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/entities/column_info.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/entities/column_metric.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/entities/metric_info.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/entities/table_info.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/entities/value_info.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/prompt/prompt_loader.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/elasticsearch/value_es_repository.py": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/dw/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/dw/dw_mysql_repository.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/mappers/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/mappers/column_info_mapper.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/mappers/column_metric_mapper.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/mappers/metric_info_mapper.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/mappers/table_info_mapper.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/meta_mysql_repository.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/models/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/models/base.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/models/column_info_mysql.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/models/column_metric.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/models/metric_info_mysql.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/mysql/meta/models/table_info_mysql.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/qdrant/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/qdrant/column_qdrant_repository.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/repositories/qdrant/metric_qdrant_repository.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/scripts/__init__.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/scripts/build_meta_knowledge.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/services/meta_knowledge_service.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "app/services/query_service.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "docker/docker-compose.yaml": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "docker/embedding/bge-large-zh-v1.5/README.md": {
+    "final_risk_level": "high",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "yes",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "low"
+  },
+  "frontend/README.md": {
+    "final_risk_level": "low",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "low"
+  },
+  "frontend/pnpm-lock.yaml": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "main.py": {
+    "final_risk_level": "na",
+    "is_chinese": "no",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checked",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/correct_sql.prompt": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/extend_keywords_for_column_recall.prompt": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/extend_keywords_for_metric_recall.prompt": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "modified",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/extend_keywords_for_value_recall.prompt": {
+    "final_risk_level": "medium",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "checking",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/filter_metric_info.prompt": {
+    "final_risk_level": "na",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "pending",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/filter_table_info.prompt": {
+    "final_risk_level": "na",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "pending",
+    "remark": "na",
+    "risk_level": "medium"
+  },
+  "prompts/generate_sql.prompt": {
+    "final_risk_level": "na",
+    "is_chinese": "yes",
+    "is_review_resolved": "na",
+    "needs_review": "na",
+    "progress_status": "pending",
+    "remark": "na",
+    "risk_level": "medium"
+  }
+}

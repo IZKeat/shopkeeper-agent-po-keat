@@ -11,7 +11,7 @@ from app.prompt.prompt_loader import load_prompt
 
 
 async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "生成SQL"
+    step = "Generate SQL"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

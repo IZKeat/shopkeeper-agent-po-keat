@@ -1,93 +1,93 @@
-# PROGRESS — shopkeeper-agent（电商问数 NL2SQL Agent）
+# PROGRESS — shopkeeper-agent (E-commerce NL2SQL Query Agent)
 
-> 本文件只记：**章节状态 + 当前停在哪 + 偏离教程处**。
-> 做了什么细节不写（git diff 里全有）。学习方式：不 clone，逐章手写重建，`app/` 核心逻辑手写、配置文件可抄。
-
----
-
-## 一句话项目定位
-
-用户用自然语言问「上个月华北地区销售总额」→ 系统召回相关字段/指标/取值 → LLM 分步生成 SQL → 校验执行 → 流式返回结果。
-两条主线：Ch7–9 **元数据知识库构建**（表/字段/指标 → MySQL + Qdrant + ES）；Ch10–17 **自然语言问数**（LangGraph 编排召回 → SQL 生成校验执行 → SSE 流式返回）。
+> This file only tracks: **chapter status + where I currently am + deviations from the tutorial**.
+> Implementation details aren't recorded here (it's all in the git diff). Learning approach: no cloning — rebuild chapter by chapter by hand; `app/` core logic is hand-written, config files can be copied.
 
 ---
 
-## 总进度（18 章）
+## One-line project pitch
 
-| 章 | 标题 | 分支 | 状态 |
+A user asks in natural language, e.g. "total sales in North China last month" → the system retrieves relevant columns/metrics/values → an LLM generates SQL step by step → validates and executes it → streams the result back.
+Two main threads: Ch7-9 **metadata knowledge base construction** (tables/columns/metrics → MySQL + Qdrant + ES); Ch10-17 **natural-language querying** (LangGraph-orchestrated retrieval → SQL generation/validation/execution → SSE streaming).
+
+---
+
+## Overall progress (18 chapters)
+
+| Ch | Title | Branch | Status |
 |---|---|---|---|
-| 0 | 前言（项目定位） | - | 略读 |
-| 1 | 项目概述与数仓基础 | - | ⏸️ 未做 |
-| 2 | 整体架构与智能体流程 | - | ⏸️ 未做 |
-| 3 | 开发环境与基础服务 | `03-env-services` | ✅ |
-| 4 | 项目结构与配置管理 | `04-structure-config` | ✅ |
-| 5 | Qdrant 与 ES 接入 | `05-qdrant-es` | ✅ |
-| 6 | MySQL、Embedding 接入与日志 | `06-mysql-embedding-log` | ✅ |
-| 6.5 | 配置密钥分离（.env / secrets） | - | ✅ |
-| 7 | 元数据知识库总览与构建入口 | `07-metadata-base-overview` | ✅ |
-| 8 | 表与字段同步到元数据库 | `08-metadata-table-column-sync` | ✅ |
-| 9 | 字段与指标检索能力构建 | `09-metadata-retrieval-capability` | ✅ |
-| 10 | 问数智能体工作流骨架 | `10-agent-workflow-skeleton` | ✅ |
-| 11 | 关键词抽取与多路召回 | `11-agent-keyword-multi-recall` | ✅ |
-| 12 | 召回合并与上下文构建 | `12-agent-merge-retrievals` | ✅ |
-| 13 | SQL 生成前的过滤补全 | `13-agent-filter-extra-context` | ✅ |
-| 14 | SQL 生成与执行闭环 | `14-agent-sql-loop` | ✅ 核心中的核心 |
-| 15 | API 基础与 FastAPI | `15-api-streaming-basics` | ✅ |
-| 16 | 查询接口与依赖组装 | `16-api-query-service` | ✅ |
-| 17 | 前后端联调与日志追踪 | `17-api-integration-logging` | ✅ 终点 |
+| 0 | Preface (project positioning) | - | skimmed |
+| 1 | Project overview & data warehouse fundamentals | - | ⏸️ not started |
+| 2 | Overall architecture & agent flow | - | ⏸️ not started |
+| 3 | Dev environment & base services | `03-env-services` | ✅ |
+| 4 | Project structure & config management | `04-structure-config` | ✅ |
+| 5 | Qdrant & ES integration | `05-qdrant-es` | ✅ |
+| 6 | MySQL, embedding integration & logging | `06-mysql-embedding-log` | ✅ |
+| 6.5 | Config/secret separation (.env / secrets) | - | ✅ |
+| 7 | Metadata knowledge base overview & build entry point | `07-metadata-base-overview` | ✅ |
+| 8 | Syncing tables & columns to the metadata DB | `08-metadata-table-column-sync` | ✅ |
+| 9 | Building column & metric retrieval capability | `09-metadata-retrieval-capability` | ✅ |
+| 10 | Query agent workflow skeleton | `10-agent-workflow-skeleton` | ✅ |
+| 11 | Keyword extraction & multi-path retrieval | `11-agent-keyword-multi-recall` | ✅ |
+| 12 | Retrieval merging & context construction | `12-agent-merge-retrievals` | ✅ |
+| 13 | Filtering/completion before SQL generation | `13-agent-filter-extra-context` | ✅ |
+| 14 | SQL generation & execution loop | `14-agent-sql-loop` | ✅ core of the core |
+| 15 | API fundamentals & FastAPI | `15-api-streaming-basics` | ✅ |
+| 16 | Query endpoint & dependency wiring | `16-api-query-service` | ✅ |
+| 17 | Frontend/backend integration & log tracing | `17-api-integration-logging` | ✅ finish line |
 
-> Ch11–14 是 🔴 手写重灾区（LangGraph 节点/召回/SQL 循环），面试最爱问。
-
----
-
-## 🔴 偏离教程处（教程查不到，只有这里记得——本文件最值钱的部分）
-
-每次照教程做前，先看这里，避免踩：
-
-1. **Qdrant + ES repository 均已改成异步**（跟教程一致）：column/metric 的 QdrantRepository 用 `AsyncQdrantClient`；`ValueESRepository` 改用 `AsyncElasticsearch` + `elasticsearch.helpers.async_bulk`。全部 `async def` + `await`，写 `search` 方法时两边都走 `await repository.search()`。
-2. **ES 索引名 `value_info_index`**（教程 `value_index`）。
-3. **ES 字段已对齐教程用 `column_id`**（不再是 `table_name`），mapping 加了 `"dynamic": False` 防止意外字段被自动建索引，`index()` 直接吃 `ValueInfo` 实体（不是 dict）。
-4. **MySQL 链路幂等已修**：`MetaMysqlRepository` 的 4 个 `save_*` 方法从 `session.add_all`（plain INSERT）改成逐条 `await session.merge(model)`，重跑 `build()` 会覆盖而不是撞主键 1062，不用再手动 TRUNCATE。
-5. **ES 幂等已修**：`_id` 直接用 `value_info.id`（service 层组装 `ValueInfo` 时已经是 `f"{column_info.id}.{value}"`，本身就唯一，不用再拼一次 value），重跑覆盖不累加，两次 build 都 count=22 验过。
-6. **embedding_client 接口最终定案：`.feature_extraction()`，不是 `.aembed_query()`**（教程用的是 `HuggingFaceEndpointEmbeddings`，本项目没走这条路）。`embedding_client_manager.init()` 造的是 `huggingface_hub.AsyncInferenceClient`，全项目唯一真实存在的 embedding 接口就是 `.feature_extraction(text=...)`（chapter 9 `meta_knowledge_service.py` 已验证在用）。`recall_column`/`recall_metric` 改成跟 chapter 9 同一套调用方式：`(await embedding_client.feature_extraction(text=keyword))[0].tolist()`（真机探测过：单条 text 传字符串，返回 shape `(1, 1024)` 的 numpy array，要 `[0]` 取第一行再转 list）。`context.py` 里 `embedding_client` 的类型标注同步从 `HuggingFaceEndpointEmbeddings` 改成 `AsyncInferenceClient`。**没有改 `embedding_client_manager`**，避免动到 chapter 9 已经验证过的构建链路。
-7. **`prompts/*.prompt` 三份内容是自己写的，教程没给全文**，只给了 §11.9 值召回那份的约束描述（只输出取值层面内容、禁止字段名表名指标 SQL、可以输出枚举值/实体/时间语义词/角色人群标签）。三份统一走「LLM 直接输出 JSON 字符串数组，不要任何解释或 markdown 代码块」的格式约定，跟 `JsonOutputParser` + `keywords + result`（list 拼接）的代码强绑定——prompt 格式一旦不是纯 JSON 数组就会在这里炸。
-8. **`main.py` 结尾那段 `if __name__ == "__main__": main()` 直接删掉了**，不是修好它。这是 `uv init` 脚手架留下的死代码，ch17 加 middleware 那次提交把 `main()` 换成了 FastAPI app 但没清理调用处，执行到会 `NameError`（实际没被执行到，因为项目一直用 `uv run fastapi dev main.py` 启动）。教程给的参考 `main.py` 本来就没有这段，所以直接删。
-9. **`validate_sql` 的 `progress.status` 在 EXPLAIN 失败时写的是 `"error"`，不是 `"success"`**——教程原文没规定这个细节，只说了这个节点不能 `raise`（业务分支，交给 `correct_sql` 修）。但节点不 raise 不代表前端就该看到"成功"，标 `error` 能让前端在 `correct_sql` 介入前先把这一步显示为失败，比默默报 success 更符合直觉。判断依据仍然是 `dw_mysql_repository.validate()` 抛不抛异常，不 raise 这个行为本身没变。
+> Ch11-14 is the 🔴 hand-write hot zone (LangGraph nodes / retrieval / SQL loop) — interviewers love asking about this.
 
 ---
 
-## 当前停在哪
+## 🔴 Deviations from the tutorial (not documented anywhere else — the most valuable part of this file)
 
-**全部 18 章（Ch0–Ch17）已完成。** 项目端到端跑通：自然语言问题 → 关键词抽取 → 三路召回（字段/指标/取值）→ 合并补全 → 过滤压缩 → 补充日期/db 上下文 → 生成 SQL → 校验/校正 → 执行 → SSE 流式返回，前端能拿到统一的 `progress`/`result`/`error` 三类消息，并发请求可按 `request_id` 在日志里串起完整链路。
+Check this before following the tutorial each time, to avoid the same pitfalls:
 
-Ch17（前后端联调与日志追踪，教程最后一章）实测：起后端后用真实查询「统计华北地区的销售总额」跑通全链路，拿到 `{"type": "result", "data": [{"销售总额": 41099.5}]}`；把 `mysql` 容器停掉验证过报错路径，确认异常会正确变成 `{"type": "error", "message": "..."}` 而不是卡死或 500；两个并发请求验证过 `request_id` 隔离，日志按 id 过滤后每个请求都是干净的完整节点链路，无交叉污染。
-
----
-
-## 已通过章节速览（只留状态，细节见 git / Drive 笔记）
-
-- **Ch03** 环境：五容器起、dw+meta 双库自动建成、`Up`≠就绪要实戳验证
-- **Ch04** 配置：9 dataclass + `load_config()` 四步（structured→load→merge→to_object）
-- **Ch05** 客户端：Qdrant/ES 接入 `app/clients/`，IK 分词（写 ik_max_word / 查 ik_smart）、mapping 不可改
-- **Ch06** MySQL/Embedding/日志：`MySQLClientManager`、TEI+bge、loguru+ContextVar；`asyncmy` 被 Win 拦→换 `aiomysql`
-- **Ch06.5** 密钥分离：`.env` 先进 `.gitignore` 再写密码；YAML 留 `${oc.env:...}`
-- **Ch07** 元数据入口：meta_config + build 脚本骨架 + service 骨架；四角色（配置/entities/models/mapper）
-- **Ch08** 表字段入库：`_save_tables_to_meta_db`；`get_column_types` 外层批量、`get_column_values` 内层；事务边界在 Service
-- **Ch09** 检索能力：字段→Qdrant(57 point)、取值→ES(22 doc)、指标→Qdrant+meta；幂等一套原理两处落地
-- **Ch10** 工作流骨架：`DataAgentState`(query/error) + `DataAgentContext`(pass 占位) + 节点占位 + graph 组装，`uv run python -m app.agent.graph` 流式进度跑通
-- **Ch11** 关键词抽取与多路召回：`extract_keywords`(jieba) + `recall_column`/`recall_metric`(Qdrant+embedding) + `recall_value`(ES) 三节点全部写完并端到端验证过；两个环境坑（空 prompt、embedding 接口不对）已解决，详见「偏离教程处」#6 #7
-- **Ch12** 召回合并与上下文构建：`merge_retrieved_info` 把三路召回结果去重合并，按 `table_id` 分组，回填每张表的主外键字段（向量召回容易漏掉语义不强的外键），组装成 `TableInfoState`/`MetricInfoState` 给下游用
-- **Ch13** SQL 生成前的过滤补全：`filter_metric`/`filter_table` 用 LLM 把 ch12 合并出的宽表信息压缩到跟本次问题相关的子集；`add_extra_context` 补充当前日期/星期/季度 + 数据库方言/版本信息
-- **Ch14** SQL 生成与执行闭环（核心中的核心）：`generate_sql` 用 YAML 序列化上下文喂给 LLM 生成 SQL；`validate_sql` 用 `explain` 校验语法，成功走 `run_sql`、失败走 `correct_sql`；`correct_sql` 带着原始错误信息回炉重新生成；`run_sql` 真正执行并拿到结果行
-- **Ch15** API 基础与 FastAPI：搭出 `app/api/` 骨架（`query_router`/`query_schema`），`dependencies.py`/`lifespan.py`/`query_service.py` 先留空壳
-- **Ch16** 查询接口与依赖组装：`dependencies.py` 组装出 `QueryService` 需要的完整依赖图（各 repository + embedding client + MySQL session）；`lifespan.py` 补上 ES/Qdrant 两个 client manager 的启停；`query_router.py`/`query_service.py` 把 graph 的 `astream` 接到 `StreamingResponse`
-- **Ch17** 前后端联调与日志追踪：12 个节点统一改成 `{"type":"progress","step":...,"status":"running"/"success"/"error"}` 协议 + `try/except/raise`（`validate_sql` 例外，不 raise，见「偏离教程处」#9）；补上 `run_sql` 一直缺失的 `{"type":"result",...}` 帧；`main.py` 加 `request_id` middleware，串联已有的 `ContextVar` + loguru 注入。三项端到端实测（正常/报错/并发）见上方「当前停在哪」
+1. **Both the Qdrant and ES repositories are async** (matches the tutorial): the column/metric `QdrantRepository` uses `AsyncQdrantClient`; `ValueESRepository` uses `AsyncElasticsearch` + `elasticsearch.helpers.async_bulk`. Everything is `async def` + `await` — both sides call `await repository.search()` when writing the `search` method.
+2. **ES index name is `value_info_index`** (tutorial uses `value_index`).
+3. **ES field aligned with the tutorial's `column_id`** (no longer `table_name`); the mapping adds `"dynamic": False` to prevent unexpected fields from being auto-indexed; `index()` takes a `ValueInfo` entity directly (not a dict).
+4. **MySQL pipeline idempotency fixed**: `MetaMysqlRepository`'s 4 `save_*` methods changed from `session.add_all` (plain INSERT) to per-row `await session.merge(model)`; re-running `build()` now overwrites instead of hitting a 1062 primary-key collision — no more manual TRUNCATE needed.
+5. **ES idempotency fixed**: `_id` uses `value_info.id` directly (the service layer already assembles it as `f"{column_info.id}.{value}"` when building `ValueInfo`, which is already unique — no need to append `value` again); re-running overwrites instead of accumulating, verified with count=22 across two builds.
+6. **Final call on the embedding_client interface: `.feature_extraction()`, not `.aembed_query()`** (the tutorial uses `HuggingFaceEndpointEmbeddings`; this project didn't go that route). `embedding_client_manager.init()` builds a `huggingface_hub.AsyncInferenceClient`; the only embedding interface that actually exists across the whole project is `.feature_extraction(text=...)` (verified in use in chapter 9's `meta_knowledge_service.py`). `recall_column`/`recall_metric` were changed to call it the same way as chapter 9: `(await embedding_client.feature_extraction(text=keyword))[0].tolist()` (verified against the real service: passing a single string as `text` returns a numpy array of shape `(1, 1024)` — take `[0]` for the first row, then convert to a list). The type annotation for `embedding_client` in `context.py` was updated from `HuggingFaceEndpointEmbeddings` to `AsyncInferenceClient` accordingly. **`embedding_client_manager` itself was not changed**, to avoid touching the build pipeline already verified in chapter 9.
+7. **All 3 `prompts/*.prompt` files were written from scratch — the tutorial doesn't give the full text**, only the constraint description for the §11.9 value-retrieval one (output value-level content only; column names/table names/metrics/SQL are forbidden; enumerated values/entities/time-semantic words/role-audience tags are allowed). All three follow the same format convention: "the LLM outputs a raw JSON string array, no explanation or markdown code fences" — this is tightly coupled to the `JsonOutputParser` + `keywords + result` (list concatenation) code; if the prompt format is ever not a pure JSON array, this is where it breaks.
+8. **The `if __name__ == "__main__": main()` block at the end of `main.py` was just deleted**, not fixed. It's dead code left over from the `uv init` scaffold — the commit in ch17 that added middleware replaced `main()` with the FastAPI app but never cleaned up the call site, which would `NameError` if it ever ran (it never actually runs, since the project is always started with `uv run fastapi dev main.py`). The tutorial's reference `main.py` doesn't have this block either, so it was just removed.
+9. **`validate_sql` writes `"error"`, not `"success"`, to `progress.status` when EXPLAIN fails** — the tutorial doesn't specify this detail, it only says this node must not `raise` (it's a business-logic branch handed off to `correct_sql` to fix). But not raising doesn't mean the frontend should see "success" — marking it `error` lets the frontend show this step as failed before `correct_sql` steps in, which is more intuitive than silently reporting success. The judgment still comes from whether `dw_mysql_repository.validate()` raises; the no-raise behavior itself is unchanged.
 
 ---
 
-## 我的规矩（每章提醒自己）
+## Where I currently am
 
-**四条硬规矩：** ①名字复制粘贴不手打 ②能跑先跑再说、报错逐字读 ③贴原文不转述 ④注释先讲懂再固化（写 why 不写 what、一律英文）
-**代码标记：** 🟢 复制粘贴 / 🔴 手写（面试会问"为什么这样设计"）/ 🟡 自己查（dir / help / print）
-**检验标准：** 「面试官指着这 20 行让我讲，我讲得出来吗？」讲不出来 = 这段代码等于不存在。
-**内省三招：** `dir(obj)` 有哪些方法 / `help(obj.method)` 要哪些参数 / `print(结果)` 返回什么结构。
+**All 18 chapters (Ch0-Ch17) are complete.** The project runs end to end: natural-language question → keyword extraction → three-way retrieval (columns/metrics/values) → merge & completion → filter & compress → add date/DB context → generate SQL → validate/correct → execute → SSE streaming, with the frontend receiving three unified message types — `progress`/`result`/`error` — and concurrent requests traceable end to end in the logs by `request_id`.
+
+Ch17 (frontend/backend integration & log tracing, the tutorial's last chapter) tested live: after starting the backend, ran the real query "total sales in North China" through the full chain end to end and got `{"type": "result", "data": [{"销售总额": 41099.5}]}`; stopped the `mysql` container to verify the error path, confirming the exception correctly turns into `{"type": "error", "message": "..."}` instead of hanging or a 500; verified `request_id` isolation across two concurrent requests — filtering the logs by id shows each request as a clean, complete, non-cross-contaminated node chain.
+
+---
+
+## Completed-chapter quick reference (status only — see git / Drive notes for details)
+
+- **Ch03** Environment: all five containers up; the dw + meta databases auto-created; `Up` ≠ ready — must verify with an actual probe
+- **Ch04** Config: 9 dataclasses + a 4-step `load_config()` (structured → load → merge → to_object)
+- **Ch05** Clients: Qdrant/ES wired up in `app/clients/`; IK tokenizer (`ik_max_word` for indexing / `ik_smart` for querying); mapping is immutable once set
+- **Ch06** MySQL/embedding/logging: `MySQLClientManager`, TEI+bge, loguru+ContextVar; `asyncmy` blocked on Windows → switched to `aiomysql`
+- **Ch06.5** Secret separation: add `.env` to `.gitignore` *before* writing any passwords into it; YAML keeps `${oc.env:...}` placeholders
+- **Ch07** Metadata entry point: meta_config + build-script skeleton + service skeleton; four roles (config/entities/models/mapper)
+- **Ch08** Persisting tables/columns: `_save_tables_to_meta_db`; `get_column_types` batches at the outer level, `get_column_values` at the inner level; the transaction boundary lives in the Service layer
+- **Ch09** Retrieval capability: columns → Qdrant (57 points), values → ES (22 docs), metrics → Qdrant+meta; one idempotency principle applied in two places
+- **Ch10** Workflow skeleton: `DataAgentState` (query/error) + `DataAgentContext` (placeholder with `pass`) + placeholder nodes + graph assembly; `uv run python -m app.agent.graph` runs the streaming-progress path end to end
+- **Ch11** Keyword extraction & multi-path retrieval: `extract_keywords` (jieba) + `recall_column`/`recall_metric` (Qdrant+embedding) + `recall_value` (ES) — all three nodes written and verified end to end; two environment gotchas (empty prompt, wrong embedding interface) resolved, see "Deviations from the tutorial" #6 #7
+- **Ch12** Retrieval merging & context construction: `merge_retrieved_info` dedupes and merges the three retrieval paths, groups by `table_id`, backfills each table's primary/foreign key columns (vector retrieval tends to miss semantically weak foreign keys), and assembles `TableInfoState`/`MetricInfoState` for downstream use
+- **Ch13** Filtering/completion before SQL generation: `filter_metric`/`filter_table` use an LLM to compress the wide table info merged in ch12 down to the subset relevant to the current question; `add_extra_context` adds the current date/weekday/quarter + DB dialect/version info
+- **Ch14** SQL generation & execution loop (the core of the core): `generate_sql` serializes the context to YAML and feeds it to the LLM to generate SQL; `validate_sql` checks syntax via `explain` — success goes to `run_sql`, failure goes to `correct_sql`; `correct_sql` regenerates with the original error message attached; `run_sql` actually executes and gets the result rows
+- **Ch15** API fundamentals & FastAPI: built out the `app/api/` skeleton (`query_router`/`query_schema`); `dependencies.py`/`lifespan.py`/`query_service.py` left as empty shells for now
+- **Ch16** Query endpoint & dependency wiring: `dependencies.py` assembles the full dependency graph `QueryService` needs (repositories + embedding client + MySQL session); `lifespan.py` adds startup/shutdown for the ES/Qdrant client managers; `query_router.py`/`query_service.py` wire the graph's `astream` into a `StreamingResponse`
+- **Ch17** Frontend/backend integration & log tracing: all 12 nodes standardized on the `{"type":"progress","step":...,"status":"running"/"success"/"error"}` protocol + `try/except/raise` (except `validate_sql`, which doesn't raise — see "Deviations from the tutorial" #9); added the `{"type":"result",...}` frame that `run_sql` had been missing all along; `main.py` gained a `request_id` middleware, wired into the existing `ContextVar` + loguru injection. Three end-to-end tests (normal/error/concurrent) are covered above under "Where I currently am"
+
+---
+
+## My rules (a reminder to myself each chapter)
+
+**Four hard rules:** ① copy-paste names, never type them by hand ② run it first and see, read every error message word for word ③ paste the original text, don't paraphrase it ④ understand a comment before you commit to it (write the why, not the what, always in English)
+**Code markers:** 🟢 copy-pasted / 🔴 hand-written (interviewers will ask "why did you design it this way") / 🟡 looked up myself (dir / help / print)
+**Litmus test:** "If an interviewer pointed at these 20 lines and asked me to explain them, could I?" If not, that code effectively doesn't exist.
+**Three introspection moves:** `dir(obj)` — what methods does it have / `help(obj.method)` — what parameters does it need / `print(result)` — what structure does it return.

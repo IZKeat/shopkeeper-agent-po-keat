@@ -1,6 +1,6 @@
 /**
- * 智能体执行流程图组件
- * 按 LangGraph 节点拓扑展示各步骤状态
+ * Agent execution flow diagram component
+ * Displays each step's status, following the LangGraph node topology
  */
 import { Check, Circle, LoaderCircle, X } from "lucide-react";
 import { cn } from "../lib/format";
@@ -16,18 +16,18 @@ type FlowNode = {
 };
 
 const nodes: FlowNode[] = [
-  { step: "抽取关键词", x: 410, y: 20 },
-  { step: "召回字段信息", x: 150, y: 112 },
-  { step: "召回指标信息", x: 410, y: 112 },
-  { step: "召回取值信息", x: 670, y: 112 },
-  { step: "合并召回信息", x: 410, y: 214 },
-  { step: "过滤指标信息", x: 290, y: 318 },
-  { step: "过滤表信息", x: 530, y: 318 },
-  { step: "补充上下文信息", x: 410, y: 422, w: 176 },
-  { step: "生成SQL", x: 410, y: 526 },
-  { step: "校验SQL", x: 410, y: 630 },
-  { step: "校正SQL", x: 670, y: 630 },
-  { step: "执行SQL", x: 410, y: 724 },
+  { step: "Extract Keywords", x: 410, y: 20 },
+  { step: "Recall Columns", x: 150, y: 112 },
+  { step: "Recall Metrics", x: 410, y: 112 },
+  { step: "Recall Values", x: 670, y: 112 },
+  { step: "Merge Retrievals", x: 410, y: 214 },
+  { step: "Filter Metrics", x: 290, y: 318 },
+  { step: "Filter Tables", x: 530, y: 318 },
+  { step: "Add Extra Context", x: 410, y: 422, w: 176 },
+  { step: "Generate SQL", x: 410, y: 526 },
+  { step: "Validate SQL", x: 410, y: 630 },
+  { step: "Correct SQL", x: 670, y: 630 },
+  { step: "Run SQL", x: 410, y: 724 },
 ];
 
 const connectors = [
@@ -49,8 +49,8 @@ const connectors = [
 ];
 
 const branchLabels = [
-  { text: "有误", x: 530, y: 642 },
-  { text: "无误", x: 366, y: 704 },
+  { text: "Error", x: 530, y: 642 },
+  { text: "OK", x: 366, y: 704 },
 ];
 
 function getStatusMap(steps: StepState[]) {
@@ -122,7 +122,7 @@ export function StepRail({ steps = [] }: { steps?: StepState[] }) {
   return (
     <section className="mt-4 border border-ink/10 bg-white/40 px-3 py-4 shadow-line">
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <div className="text-sm font-semibold text-ink">执行流程</div>
+        <div className="text-sm font-semibold text-ink">Execution Flow</div>
         <div className="text-xs text-ink/45">LangGraph</div>
       </div>
 

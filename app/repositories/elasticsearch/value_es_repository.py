@@ -8,7 +8,7 @@ from app.entities.value_info import ValueInfo
 class ValueESRepository:
     index_name = "value_info_index"
     index_mappings = {
-        # 关闭动态映射，避免写入时偷偷生成不可控字段
+        # Disable dynamic mapping, so writes can't silently create uncontrolled fields
         "dynamic": False,
         "properties": {
             "id": {"type": "keyword"},

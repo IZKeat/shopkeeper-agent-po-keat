@@ -7,7 +7,7 @@ from app.repositories.mysql.dw.dw_mysql_repository import DWMySQLRepository
 
 
 async def validate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "校验SQL"
+    step = "Validate SQL"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

@@ -11,7 +11,7 @@ from app.prompt.prompt_loader import load_prompt
 
 
 async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "校正SQL"
+    step = "Correct SQL"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

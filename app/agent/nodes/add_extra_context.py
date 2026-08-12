@@ -10,7 +10,7 @@ from app.core.log import logger
 async def add_extra_context(state: DataAgentState, runtime: Runtime[DataAgentContext]):
     """Fill in the date and database environment information needed for SQL generation"""
 
-    step = "补充上下文信息"
+    step = "Add Extra Context"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

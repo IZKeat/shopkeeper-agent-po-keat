@@ -9,7 +9,7 @@ from app.agent.state import DataAgentState, MetricInfoState
 from app.core.log import logger
 from app.prompt.prompt_loader import load_prompt
 async def filter_metric(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "过滤指标信息"
+    step = "Filter Metrics"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

@@ -14,7 +14,7 @@ from app.entities.table_info import TableInfo
 from app.entities.value_info import ValueInfo
 
 async def merge_retrieved_info(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "合并召回信息"
+    step = "Merge Retrievals"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

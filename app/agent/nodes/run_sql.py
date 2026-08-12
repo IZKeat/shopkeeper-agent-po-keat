@@ -5,7 +5,7 @@ from app.agent.state import DataAgentState
 from app.core.log import logger
 
 async def run_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "执行SQL"
+    step = "Run SQL"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

@@ -10,7 +10,7 @@ from app.prompt.prompt_loader import load_prompt
 from app.core.log import logger
 
 async def recall_metric(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "召回指标信息"
+    step = "Recall Metrics"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

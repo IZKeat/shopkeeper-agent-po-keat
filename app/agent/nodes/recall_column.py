@@ -11,7 +11,7 @@ from app.prompt.prompt_loader import load_prompt
 
 
 async def recall_column(state: DataAgentState, runtime: Runtime[DataAgentContext]):
-    step = "召回字段信息"
+    step = "Recall Columns"
     writer = runtime.stream_writer
     writer({"type": "progress", "step": step, "status": "running"})
 

@@ -10,4 +10,4 @@ llm = init_chat_model(
 )
 
 if __name__ == "__main__":
-    print(llm.invoke("你好").content)
+    print(llm.invoke("Hello").content)
