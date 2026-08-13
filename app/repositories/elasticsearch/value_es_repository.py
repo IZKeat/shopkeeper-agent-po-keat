@@ -49,7 +49,11 @@ class ValueESRepository:
         resp = await self.client.search(
             index=self.index_name,
             query={
-                "match":{
+                # match_phrase requires terms in order and adjacent, unlike match's
+                # default OR-per-term semantics — otherwise "North China" fans out to
+                # every "China"-containing region (South/East/Central/...) since they
+                # all share the "China" token once tokenized.
+                "match_phrase":{
                     "value":keywords
                 }
             },

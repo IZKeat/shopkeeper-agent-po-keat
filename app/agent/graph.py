@@ -90,7 +90,7 @@ if __name__ == "__main__":
         value_repo = ValueESRepository(es_client)
 
         # Only the raw query needs to be passed in for now; later nodes will progressively write keywords and recall results back to state
-        state = DataAgentState(query="统计华北地区的销售总额")
+        state = DataAgentState(query="Calculate the total sales amount in the North China region")
 
         # The merge node needs to look up columns, tables, and primary/foreign keys by id from Meta MySQL,
         # and add_extra_context/validate_sql/run_sql need the data warehouse, so both sessions must stay

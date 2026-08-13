@@ -9,8 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
-# Embedding model (too large for git)
+# Embedding models (too large for git)
 docker/embedding/bge-large-zh-v1.5/
+docker/embedding/bge-large-en-v1.5/
 
 # Runtime logs (generated, not source)
 logs/
