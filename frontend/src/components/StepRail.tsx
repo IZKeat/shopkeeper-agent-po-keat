@@ -1,183 +1,78 @@
 /**
- * Agent execution flow diagram component
- * Displays each step's status, following the LangGraph node topology
+ * Agent execution status panel
+ * Shows a running spinner while steps are in flight, then a brief done/failed
+ * card before collapsing so the result table underneath takes over.
  */
-import { Check, Circle, LoaderCircle, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, X } from "lucide-react";
 import { cn } from "../lib/format";
+import { WaterLoader } from "./WaterLoader";
 import type { ProgressStatus, StepState } from "../types/agent";
 
-type FlowStatus = ProgressStatus | "pending";
-
-type FlowNode = {
-  step: string;
-  x: number;
-  y: number;
-  w?: number;
-};
-
-const nodes: FlowNode[] = [
-  { step: "Extract Keywords", x: 410, y: 20 },
-  { step: "Recall Columns", x: 150, y: 112 },
-  { step: "Recall Metrics", x: 410, y: 112 },
-  { step: "Recall Values", x: 670, y: 112 },
-  { step: "Merge Retrievals", x: 410, y: 214 },
-  { step: "Filter Metrics", x: 290, y: 318 },
-  { step: "Filter Tables", x: 530, y: 318 },
-  { step: "Add Extra Context", x: 410, y: 422, w: 176 },
-  { step: "Generate SQL", x: 410, y: 526 },
-  { step: "Validate SQL", x: 410, y: 630 },
-  { step: "Correct SQL", x: 670, y: 630 },
-  { step: "Run SQL", x: 410, y: 724 },
-];
-
-const connectors = [
-  "M410 60 L410 84 L150 84 L150 106",
-  "M410 60 L410 106",
-  "M410 60 L410 84 L670 84 L670 106",
-  "M150 152 L150 178 L410 178 L410 208",
-  "M410 152 L410 208",
-  "M670 152 L670 178 L410 178 L410 208",
-  "M410 254 L410 282 L290 282 L290 312",
-  "M410 254 L410 282 L530 282 L530 312",
-  "M290 358 L290 386 L410 386 L410 416",
-  "M530 358 L530 386 L410 386 L410 416",
-  "M410 462 L410 520",
-  "M410 566 L410 624",
-  "M410 670 L410 718",
-  "M488 650 L586 650",
-  "M670 670 L670 696 L410 696 L410 718",
-];
-
-const branchLabels = [
-  { text: "Error", x: 530, y: 642 },
-  { text: "OK", x: 366, y: 704 },
-];
-
-function getStatusMap(steps: StepState[]) {
-  return steps.reduce<Record<string, StepState>>((map, item) => {
-    map[item.step] = item;
-    return map;
-  }, {});
-}
-
-function statusFor(step: string, map: Record<string, StepState>): FlowStatus {
-  return map[step]?.status ?? "pending";
-}
-
-function NodeIcon({ status }: { status: FlowStatus }) {
-  if (status === "running") {
-    return <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />;
-  }
-
-  if (status === "success") {
-    return <Check className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-
-  if (status === "error") {
-    return <X className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-
-  return <Circle className="h-3.5 w-3.5" aria-hidden="true" />;
-}
-
-function FlowNodeCard({ node, status }: { node: FlowNode; status: FlowStatus }) {
-  const width = node.w ?? 156;
-
-  return (
-    <div
-      className="absolute -translate-x-1/2"
-      style={{ left: node.x, top: node.y, width }}
-    >
-      <div
-        className={cn(
-          "flex h-10 items-center gap-2 border px-3 text-sm font-semibold shadow-line transition",
-          status === "pending" && "border-ink/10 bg-white/55 text-ink/45",
-          status === "running" && "border-brass/45 bg-brass/15 text-ink",
-          status === "success" && "border-moss/25 bg-moss/10 text-ink",
-          status === "error" && "border-tomato/35 bg-tomato/10 text-tomato",
-        )}
-      >
-        <span
-          className={cn(
-            "grid h-6 w-6 shrink-0 place-items-center rounded-full",
-            status === "pending" && "bg-ink/5 text-ink/35",
-            status === "running" && "bg-brass/20 text-brass",
-            status === "success" && "bg-moss/15 text-moss",
-            status === "error" && "bg-tomato/15 text-tomato",
-          )}
-        >
-          <NodeIcon status={status} />
-        </span>
-        <span className="min-w-0 flex-1 truncate">{node.step}</span>
-      </div>
-    </div>
-  );
+function overallStatus(steps: StepState[]): ProgressStatus {
+  if (steps.some((item) => item.status === "running")) return "running";
+  if (steps.some((item) => item.status === "error")) return "error";
+  return "success";
 }
 
 export function StepRail({ steps = [] }: { steps?: StepState[] }) {
-  if (steps.length === 0) return null;
+  const status = steps.length > 0 ? overallStatus(steps) : undefined;
+  const activeStep = [...steps].reverse().find((item) => item.status === "running")?.step;
 
-  const statusMap = getStatusMap(steps);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (status === "running") {
+      setCollapsed(false);
+      return;
+    }
+    if (status === "success") {
+      const timer = setTimeout(() => setCollapsed(true), 1100);
+      return () => clearTimeout(timer);
+    }
+  }, [status]);
+
+  if (!status) return null;
 
   return (
-    <section className="mt-4 border border-ink/10 bg-white/40 px-3 py-4 shadow-line">
+    <section
+      className={cn(
+        "mt-4 overflow-hidden border border-ink/10 bg-white/40 shadow-line transition-all duration-500 ease-in-out",
+        collapsed
+          ? "max-h-0 border-transparent px-3 py-0 opacity-0"
+          : "max-h-[260px] px-3 py-4 opacity-100",
+      )}
+      aria-hidden={collapsed}
+    >
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
         <div className="text-sm font-semibold text-ink">Execution Flow</div>
         <div className="text-xs text-ink/45">LangGraph</div>
       </div>
 
-      <div className="overflow-x-auto">
-        <div className="relative mx-auto h-[780px] w-[820px]">
-          <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            viewBox="0 0 820 780"
-            fill="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <marker
-                id="flow-arrow"
-                markerHeight="8"
-                markerWidth="8"
-                orient="auto"
-                refX="6"
-                refY="4"
-              >
-                <path d="M0 0 L8 4 L0 8 Z" fill="rgba(32,32,29,0.58)" />
-              </marker>
-            </defs>
-            {connectors.map((path) => (
-              <path
-                key={path}
-                d={path}
-                stroke="rgba(32,32,29,0.5)"
-                strokeWidth="1.5"
-                markerEnd="url(#flow-arrow)"
-              />
-            ))}
-            {branchLabels.map((label) => (
-              <text
-                key={label.text}
-                x={label.x}
-                y={label.y}
-                fill="rgba(32,32,29,0.62)"
-                fontSize="13"
-                fontWeight="600"
-              >
-                {label.text}
-              </text>
-            ))}
-          </svg>
-
-          {nodes.map((node) => (
-            <FlowNodeCard
-              key={node.step}
-              node={node}
-              status={statusFor(node.step, statusMap)}
-            />
-          ))}
+      {status === "running" && (
+        <div className="flex flex-col items-center justify-center gap-3 py-12">
+          <WaterLoader />
+          <div className="text-sm font-medium text-ink/60">{activeStep ?? "Running"}</div>
         </div>
-      </div>
+      )}
+
+      {status === "success" && (
+        <div className="flex flex-col items-center justify-center gap-3 py-12">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-moss/15 text-moss animate-done-pop">
+            <Check className="h-8 w-8" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <div className="text-sm font-medium text-ink/60">Query done</div>
+        </div>
+      )}
+
+      {status === "error" && (
+        <div className="flex flex-col items-center justify-center gap-3 py-12">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-tomato/15 text-tomato animate-done-pop">
+            <X className="h-8 w-8" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <div className="text-sm font-medium text-ink/60">Query failed</div>
+        </div>
+      )}
     </section>
   );
 }

@@ -50,6 +50,130 @@ textarea {
     mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 72%);
 }
 
+.water-loader {
+    overflow: visible;
+}
+
+.water-loader-track {
+    stroke: rgba(180, 134, 56, 0.16);
+}
+
+/* One full lap fast, the next full lap slow - a hard cut in pace at each lap
+   boundary (linear within a lap), spinning counterclockwise. */
+.water-loader-rotor {
+    transform-origin: 50px 50px;
+    animation: water-rotate 4.2s linear infinite;
+    will-change: transform;
+}
+
+.water-loader-arc {
+    stroke: #b48638;
+    stroke-dasharray: 30 70;
+}
+
+/* Each droplet holder only carries the extra "lag" rotation on top of the
+   rotor's motion - since it shares the rotor's own transform-origin, growing
+   this angle slides the droplet further back along the circle behind the
+   stream's tail, instead of spinning it in place. */
+.water-loader-drop-holder {
+    transform-origin: 50px 50px;
+    animation-duration: 4.2s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+
+.water-loader-drop-holder-a {
+    animation-name: water-lag-a;
+}
+
+.water-loader-drop-holder-b {
+    animation-name: water-lag-b;
+}
+
+.water-loader-drop-holder-c {
+    animation-name: water-lag-c;
+}
+
+.water-loader-drop {
+    fill: #b48638;
+}
+
+.water-loader-drop-a {
+    opacity: 0.9;
+}
+
+.water-loader-drop-b {
+    opacity: 0.6;
+}
+
+.water-loader-drop-c {
+    opacity: 0.4;
+}
+
+@keyframes water-rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    33.33% {
+        transform: rotate(-360deg);
+    }
+    100% {
+        transform: rotate(-720deg);
+    }
+}
+
+/* Distance from the stream grows during the fast lap (can't keep up) and
+   closes back up during the slow lap (catches up). */
+@keyframes water-lag-a {
+    0%,
+    100% {
+        transform: rotate(4deg);
+    }
+    33.33% {
+        transform: rotate(14deg);
+    }
+}
+
+@keyframes water-lag-b {
+    0%,
+    100% {
+        transform: rotate(9deg);
+    }
+    33.33% {
+        transform: rotate(24deg);
+    }
+}
+
+@keyframes water-lag-c {
+    0%,
+    100% {
+        transform: rotate(15deg);
+    }
+    33.33% {
+        transform: rotate(38deg);
+    }
+}
+
+.animate-done-pop {
+    animation: done-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes done-pop {
+    0% {
+        transform: scale(0.4);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
