@@ -51,7 +51,7 @@ class ColumnQdrantRepository:
             )
 
     async def search(
-            self,embedding:list[float],score_threshold:float =0.6,limit:int = 20
+            self,embedding:list[float],score_threshold:float =0.7,limit:int = 20
     ) -> list[ColumnInfo]:
         result = await self.client.query_points(
             collection_name = self.collection_name,
