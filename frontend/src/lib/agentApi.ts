@@ -1,6 +1,6 @@
 /**
- * 智能体接口客户端
- * 封装后端 /api/query SSE 流式接口请求与事件解析逻辑
+ * Agent API client
+ * Wraps the backend /api/query SSE streaming request and event parsing logic
  */
 import type { AgentEvent } from "../types/agent";
 
@@ -23,11 +23,11 @@ export async function streamQuery(query: string, options: QueryOptions) {
   });
 
   if (!response.ok) {
-    throw new Error(`接口请求失败：HTTP ${response.status}`);
+    throw new Error(`Request failed: HTTP ${response.status}`);
   }
 
   if (!response.body) {
-    throw new Error("浏览器未返回可读取的流式响应。");
+    throw new Error("The browser did not return a readable streaming response.");
   }
 
   const reader = response.body.getReader();
@@ -72,7 +72,7 @@ function parseSseChunk(chunk: string): AgentEvent | null {
   } catch {
     return {
       type: "error",
-      message: `无法解析后端事件：${payload}`,
+      message: `Failed to parse backend event: ${payload}`,
     };
   }
 }

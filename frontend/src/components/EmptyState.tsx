@@ -1,6 +1,6 @@
 /**
- * 首页空状态组件
- * 展示产品入口信息和可点击的示例问数问题
+ * Home empty-state component
+ * Shows product intro info and clickable example questions
  */
 import { LineChart, Search, ShoppingBag, Sparkles } from "lucide-react";
 
@@ -10,9 +10,9 @@ type EmptyStateProps = {
 };
 
 const highlights = [
-  { label: "混合检索", icon: Search },
-  { label: "SQL 闭环", icon: LineChart },
-  { label: "电商数仓", icon: ShoppingBag },
+  { label: "Hybrid Retrieval", icon: Search },
+  { label: "SQL Closed Loop", icon: LineChart },
+  { label: "E-commerce Warehouse", icon: ShoppingBag },
 ];
 
 export function EmptyState({ examples, onUseExample }: EmptyStateProps) {
@@ -24,7 +24,7 @@ export function EmptyState({ examples, onUseExample }: EmptyStateProps) {
           Shopkeeper Agent
         </div>
         <h1 className="text-balance text-4xl font-semibold leading-tight text-ink sm:text-6xl">
-          电商问数
+          Shopkeeper Q&A
         </h1>
       </div>
 

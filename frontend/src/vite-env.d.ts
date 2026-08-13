@@ -1,6 +1,6 @@
 /**
- * Vite 环境变量类型声明
- * 补充前端运行时配置项的类型提示
+ * Vite environment variable type declarations
+ * Supplements type hints for frontend runtime config
  */
 /// <reference types="vite/client" />
 

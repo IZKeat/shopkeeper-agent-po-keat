@@ -1,6 +1,6 @@
 /**
- * 前端应用 TypeScript 配置
- * 定义 React 源码的编译目标、模块解析和严格类型检查规则
+ * Frontend app TypeScript config
+ * Defines the compile target, module resolution, and strict type-checking rules for the React source
  */
 {
   "compilerOptions": {

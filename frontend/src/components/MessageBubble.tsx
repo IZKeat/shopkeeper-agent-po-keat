@@ -1,6 +1,6 @@
 /**
- * 聊天消息气泡组件
- * 组合展示用户问题、智能体回复、执行流程和结果表格
+ * Chat message bubble component
+ * Renders the user question, agent reply, execution steps, and result table together
  */
 import { Bot, Copy, UserRound } from "lucide-react";
 import { ResultTable } from "./ResultTable";
@@ -40,8 +40,8 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
                 type="button"
                 onClick={copy}
                 className="shrink-0 rounded-full p-1.5 text-ink/45 opacity-0 outline-none transition hover:bg-ink/5 hover:text-ink focus:opacity-100 focus:ring-2 focus:ring-moss/40 group-hover:opacity-100"
-                title="复制"
-                aria-label="复制"
+                title="Copy"
+                aria-label="Copy"
               >
                 <Copy className="h-4 w-4" aria-hidden="true" />
               </button>

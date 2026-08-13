@@ -1,6 +1,6 @@
 /**
- * 全局样式入口
- * 加载 Tailwind 层并定义页面基础样式与背景纹理
+ * Global styles entry point
+ * Loads Tailwind layers and defines base page styles and background texture
  */
 @tailwind base;
 @tailwind components;

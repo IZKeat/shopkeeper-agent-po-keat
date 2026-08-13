@@ -1,6 +1,6 @@
 /**
- * Node 侧 TypeScript 配置
- * 主要服务于 Vite 配置文件的类型检查
+ * Node-side TypeScript config
+ * Mainly serves type checking for the Vite config file
  */
 {
     "compilerOptions": {

@@ -1,6 +1,6 @@
 /**
- * 通用格式化工具
- * 提供 className 合并、时间格式化和查询结果文本化等通用工具函数
+ * General-purpose formatting utilities
+ * Provides className merging, time formatting, and query-result-to-text helpers
  */
 export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -15,18 +15,18 @@ export function formatTime(timestamp: number) {
 
 export function summarizeResult(data: unknown) {
   if (Array.isArray(data)) {
-    return data.length > 0 ? `查询完成，共 ${data.length} 行结果。` : "查询完成，结果为空。";
+    return data.length > 0 ? `Query complete, ${data.length} rows returned.` : "Query complete, no results.";
   }
 
   if (data && typeof data === "object") {
-    return "查询完成，已返回结构化结果。";
+    return "Query complete, structured result returned.";
   }
 
   if (data === null || data === undefined || data === "") {
-    return "查询完成，结果为空。";
+    return "Query complete, no results.";
   }
 
-  return `查询完成：${String(data)}`;
+  return `Query complete: ${String(data)}`;
 }
 
 export function toClipboardText(value: unknown) {

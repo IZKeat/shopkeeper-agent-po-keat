@@ -1,6 +1,6 @@
 /**
- * PostCSS 配置
- * 串联 Tailwind CSS 与 Autoprefixer
+ * PostCSS config
+ * Chains Tailwind CSS with Autoprefixer
  */
 export default {
   plugins: {

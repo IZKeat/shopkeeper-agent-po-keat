@@ -1,6 +1,6 @@
 /**
- * 智能体类型定义
- * 定义问数智能体前端使用的 SSE 事件、流程步骤和聊天消息类型
+ * Agent type definitions
+ * Defines the SSE event, step, and chat message types used by the frontend
  */
 export type ProgressStatus = "running" | "success" | "error";
 

@@ -1,6 +1,6 @@
 /**
- * Tailwind CSS 主题配置
- * 定义前端项目的字体、颜色和阴影扩展
+ * Tailwind CSS theme config
+ * Defines font, color, and box-shadow extensions for the frontend project
  */
 import type { Config } from "tailwindcss";
 

@@ -1,6 +1,6 @@
 /**
- * 前端应用主组件
- * 负责聊天会话状态、SSE 事件消费和整体页面布局
+ * Frontend app root component
+ * Manages chat session state, SSE event consumption, and overall page layout
  */
 import {
   Activity,
@@ -20,10 +20,10 @@ import { cn, summarizeResult } from "./lib/format";
 import type { AgentEvent, ChatMessage, StepState } from "./types/agent";
 
 const examples = [
-  "统计 2025 年第一季度各大区的 GMV，并按 GMV 从高到低排序",
-  "统计 2025 年 3 月各商品品类的销量和销售额",
-  "查询华东地区 2025 年第一季度销售额最高的前 5 个商品",
-  "按会员等级统计 2025 年第一季度的订单数和销售额",
+  "Show total GMV by region for Q1 2025, sorted from highest to lowest",
+  "Show sales volume and revenue by product category for March 2025",
+  "Find the top 5 best-selling products in East China for Q1 2025",
+  "Show order count and revenue by membership tier for Q1 2025",
 ];
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "Vite /api proxy";
@@ -78,7 +78,7 @@ export default function App() {
     const assistantMessage: ChatMessage = {
       id: assistantId,
       role: "assistant",
-      content: "正在连接问数智能体...",
+      content: "Connecting to the data agent...",
       createdAt: Date.now(),
       status: "streaming",
       steps: [],
@@ -97,7 +97,7 @@ export default function App() {
           if (event.type === "progress") {
             return {
               ...message,
-              content: event.status === "running" ? `正在执行：${event.step}` : message.content,
+              content: event.status === "running" ? `Running: ${event.step}` : message.content,
               steps: upsertStep(message.steps, event),
             };
           }
@@ -114,7 +114,7 @@ export default function App() {
           return {
             ...message,
             status: "error",
-            content: "这次查询没有成功。",
+            content: "This query did not succeed.",
             error: event.message,
           };
         }),
@@ -126,7 +126,7 @@ export default function App() {
       setMessages((current) =>
         current.map((message) =>
           message.id === assistantId && message.status === "streaming"
-            ? { ...message, status: "done", content: "流程已结束，后端未返回查询结果。" }
+            ? { ...message, status: "done", content: "The process finished, but the backend returned no result." }
             : message,
         ),
       );
@@ -138,7 +138,7 @@ export default function App() {
             ? {
                 ...message,
                 status: isAbort ? "done" : "error",
-                content: isAbort ? "已停止本次查询。" : "无法连接问数接口。",
+                content: isAbort ? "Query stopped." : "Could not connect to the query API.",
                 error: isAbort ? undefined : error instanceof Error ? error.message : String(error),
               }
             : message,
@@ -172,7 +172,7 @@ export default function App() {
                 <BarChart3 className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <div className="text-base font-semibold tracking-[0.02em]">电商问数</div>
+                <div className="text-base font-semibold tracking-[0.02em]">Shopkeeper Q&A</div>
                 <div className="text-xs text-ink/50">shopkeeper-agent</div>
               </div>
             </div>
@@ -186,13 +186,13 @@ export default function App() {
               className="flex h-11 w-full items-center justify-center gap-2 bg-ink text-sm font-semibold text-parchment transition hover:bg-soot disabled:cursor-not-allowed disabled:bg-ink/35"
             >
               <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-              新会话
+              New session
             </button>
 
             <section>
               <div className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
                 <History className="h-3.5 w-3.5" aria-hidden="true" />
-                样例
+                Examples
               </div>
               <div className="space-y-2">
                 {examples.map((example) => (
@@ -222,7 +222,7 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2">
                   <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                  完成
+                  Done
                 </span>
                 <span>{completedCount}</span>
               </div>
@@ -237,7 +237,7 @@ export default function App() {
                 <BarChart3 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-ink">智能数据分析 Agent</div>
+                <div className="truncate text-sm font-semibold text-ink">Data Analysis Agent</div>
                 <div className="truncate text-xs text-ink/45">FastAPI SSE / LangGraph</div>
               </div>
             </div>
@@ -248,8 +248,8 @@ export default function App() {
               className={cn(
                 "grid h-9 w-9 place-items-center rounded-full text-ink/55 transition hover:bg-ink/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35",
               )}
-              title="清空"
-              aria-label="清空"
+              title="Clear"
+              aria-label="Clear"
             >
               <Eraser className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -270,7 +270,7 @@ export default function App() {
           <div className="border-t border-ink/10 bg-[#efe6d8]/45 px-4 py-2 text-center text-xs text-ink/45">
             <span className="inline-flex items-center gap-2">
               <Leaf className="h-3.5 w-3.5 text-moss" aria-hidden="true" />
-              {isStreaming ? "运行中" : "就绪"}
+              {isStreaming ? "Running" : "Ready"}
             </span>
           </div>
           <Composer

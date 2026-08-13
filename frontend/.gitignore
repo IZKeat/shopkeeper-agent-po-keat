@@ -1,5 +1,5 @@
-# 前端项目忽略规则
-# 避免提交依赖、构建产物和本地环境文件。
+# Frontend project ignore rules
+# Avoid committing dependencies, build artifacts, and local env files.
 node_modules/
 dist/
 *.tsbuildinfo

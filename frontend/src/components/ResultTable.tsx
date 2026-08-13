@@ -1,6 +1,6 @@
 /**
- * 查询结果表格组件
- * 将后端返回的结构化数据归一化为可滚动表格
+ * Query result table component
+ * Normalizes structured data returned by the backend into a scrollable table
  */
 import { Database, FileJson } from "lucide-react";
 
@@ -9,7 +9,7 @@ function normalizeRows(data: unknown): Array<Record<string, unknown>> {
     return data.map((item, index) =>
       item && typeof item === "object" && !Array.isArray(item)
         ? (item as Record<string, unknown>)
-        : { 序号: index + 1, 值: item },
+        : { Index: index + 1, Value: item },
     );
   }
 
@@ -17,7 +17,7 @@ function normalizeRows(data: unknown): Array<Record<string, unknown>> {
     return [data as Record<string, unknown>];
   }
 
-  return [{ 值: data ?? "" }];
+  return [{ Value: data ?? "" }];
 }
 
 function formatCell(value: unknown) {
@@ -44,11 +44,11 @@ export function ResultTable({ data }: { data: unknown }) {
       <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-ink">
           <Database className="h-4 w-4 text-moss" aria-hidden="true" />
-          查询结果
+          Query Result
         </div>
         <div className="flex items-center gap-2 text-xs text-ink/55">
           <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
-          {rows.length} 行
+          {rows.length} rows
         </div>
       </div>
       <div className="max-h-[360px] overflow-auto">
