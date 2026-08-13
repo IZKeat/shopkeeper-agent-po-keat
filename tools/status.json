@@ -679,34 +679,34 @@
     "is_chinese": "yes",
     "is_review_resolved": "na",
     "needs_review": "na",
-    "progress_status": "checking",
+    "progress_status": "modified",
     "remark": "na",
     "risk_level": "medium"
   },
   "prompts/filter_metric_info.prompt": {
-    "final_risk_level": "na",
+    "final_risk_level": "medium",
     "is_chinese": "yes",
     "is_review_resolved": "na",
     "needs_review": "na",
-    "progress_status": "pending",
+    "progress_status": "modified",
     "remark": "na",
     "risk_level": "medium"
   },
   "prompts/filter_table_info.prompt": {
-    "final_risk_level": "na",
+    "final_risk_level": "medium",
     "is_chinese": "yes",
     "is_review_resolved": "na",
     "needs_review": "na",
-    "progress_status": "pending",
+    "progress_status": "modified",
     "remark": "na",
     "risk_level": "medium"
   },
   "prompts/generate_sql.prompt": {
-    "final_risk_level": "na",
+    "final_risk_level": "medium",
     "is_chinese": "yes",
     "is_review_resolved": "na",
     "needs_review": "na",
-    "progress_status": "pending",
+    "progress_status": "modified",
     "remark": "na",
     "risk_level": "medium"
   }

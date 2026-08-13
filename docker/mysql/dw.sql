@@ -15,12 +15,12 @@ CREATE TABLE dim_region
 );
 
 INSERT INTO dim_region (region_id, province, region_name, country)
-VALUES ('R001', '广东省', '华南', '中国'),
-       ('R002', '浙江省', '华东', '中国'),
-       ('R003', '四川省', '西南', '中国'),
-       ('R004', '北京市', '华北', '中国'),
-       ('R005', '上海市', '华东', '中国'),
-       ('R006', '湖北省', '华中', '中国');
+VALUES ('R001', 'Guangdong', 'South China', 'China'),
+       ('R002', 'Zhejiang', 'East China', 'China'),
+       ('R003', 'Sichuan', 'Southwest China', 'China'),
+       ('R004', 'Beijing', 'North China', 'China'),
+       ('R005', 'Shanghai', 'East China', 'China'),
+       ('R006', 'Hubei', 'Central China', 'China');
 
 
 DROP TABLE IF EXISTS dim_customer;
@@ -33,26 +33,26 @@ CREATE TABLE dim_customer
 );
 
 INSERT INTO dim_customer (customer_id, customer_name, gender, member_level)
-VALUES ('C001', '李伟', '男', '黄金'),
-       ('C002', '王芳', '女', '白银'),
-       ('C003', '张敏', '女', '黄金'),
-       ('C004', '刘洋', '男', '青铜'),
-       ('C005', '陈静', '女', '铂金'),
-       ('C006', '赵磊', '男', '白银'),
-       ('C007', '黄秀英', '女', '青铜'),
-       ('C008', '吴斌', '男', '黄金'),
-       ('C009', '周燕', '女', '铂金'),
-       ('C010', '徐浩', '男', '白银'),
-       ('C011', '孙丽', '女', '黄金'),
-       ('C012', '马强', '男', '青铜'),
-       ('C013', '朱玲', '女', '白银'),
-       ('C014', '胡杰', '男', '黄金'),
-       ('C015', '高梅', '女', '铂金'),
-       ('C016', '林峰', '男', '青铜'),
-       ('C017', '何娜', '女', '白银'),
-       ('C018', '郭涛', '男', '黄金'),
-       ('C019', '邓慧', '女', '青铜'),
-       ('C020', '曹瑞', '男', '铂金');
+VALUES ('C001', 'Li Wei', 'male', 'Gold'),
+       ('C002', 'Wang Fang', 'female', 'Silver'),
+       ('C003', 'Zhang Min', 'female', 'Gold'),
+       ('C004', 'Liu Yang', 'male', 'Bronze'),
+       ('C005', 'Chen Jing', 'female', 'Platinum'),
+       ('C006', 'Zhao Lei', 'male', 'Silver'),
+       ('C007', 'Huang Xiuying', 'female', 'Bronze'),
+       ('C008', 'Wu Bin', 'male', 'Gold'),
+       ('C009', 'Zhou Yan', 'female', 'Platinum'),
+       ('C010', 'Xu Hao', 'male', 'Silver'),
+       ('C011', 'Sun Li', 'female', 'Gold'),
+       ('C012', 'Ma Qiang', 'male', 'Bronze'),
+       ('C013', 'Zhu Ling', 'female', 'Silver'),
+       ('C014', 'Hu Jie', 'male', 'Gold'),
+       ('C015', 'Gao Mei', 'female', 'Platinum'),
+       ('C016', 'Lin Feng', 'male', 'Bronze'),
+       ('C017', 'He Na', 'female', 'Silver'),
+       ('C018', 'Guo Tao', 'male', 'Gold'),
+       ('C019', 'Deng Hui', 'female', 'Bronze'),
+       ('C020', 'Cao Rui', 'male', 'Platinum');
 
 
 
@@ -66,21 +66,21 @@ CREATE TABLE dim_product
 );
 
 INSERT INTO dim_product (product_id, product_name, category, brand)
-VALUES ('P001', 'iPhone 15 Pro', '手机数码', '苹果'),
-       ('P002', 'Galaxy S24 Ultra', '手机数码', '三星'),
-       ('P003', 'Mate 60 Pro', '手机数码', '华为'),
-       ('P004', '戴森 V15 吸尘器', '家用电器', '戴森'),
-       ('P005', '美的空调 KFR-35GW', '家用电器', '美的'),
-       ('P006', '耐克 Air Max 270 运动鞋', '鞋靴', '耐克'),
-       ('P007', '阿迪达斯 Ultraboost 跑鞋', '鞋靴', '阿迪达斯'),
-       ('P008', '优衣库 Heattech 保暖夹克', '服饰', '优衣库'),
-       ('P009', '李维斯 501 牛仔裤', '服饰', '李维斯'),
-       ('P010', '雀巢金牌速溶咖啡', '食品饮料', '雀巢'),
-       ('P011', '蒙牛纯牛奶 250ml*12', '食品饮料', '蒙牛'),
-       ('P012', '乐事原味薯片 150g', '休闲零食', '乐事'),
-       ('P013', '奥利奥巧克力夹心饼干', '休闲零食', '奥利奥'),
-       ('P014', 'Kindle Paperwhite 电子书', '手机数码', '亚马逊'),
-       ('P015', 'Instant Pot 多功能电压力锅', '家用电器', 'Instant Pot');
+VALUES ('P001', 'iPhone 15 Pro', 'Electronics', 'Apple'),
+       ('P002', 'Galaxy S24 Ultra', 'Electronics', 'Samsung'),
+       ('P003', 'Mate 60 Pro', 'Electronics', 'Huawei'),
+       ('P004', 'Dyson V15 Vacuum Cleaner', 'Home Appliances', 'Dyson'),
+       ('P005', 'Midea Air Conditioner KFR-35GW', 'Home Appliances', 'Midea'),
+       ('P006', 'Nike Air Max 270 Sneakers', 'Footwear', 'Nike'),
+       ('P007', 'Adidas Ultraboost Running Shoes', 'Footwear', 'Adidas'),
+       ('P008', 'Uniqlo Heattech Jacket', 'Apparel', 'Uniqlo'),
+       ('P009', 'Levi''s 501 Jeans', 'Apparel', 'Levi''s'),
+       ('P010', 'Nestlé Gold Instant Coffee', 'Food & Beverage', 'Nestlé'),
+       ('P011', 'Mengniu Milk 250ml*12', 'Food & Beverage', 'Mengniu'),
+       ('P012', 'Lay''s Original Chips 150g', 'Snacks', 'Lay''s'),
+       ('P013', 'Oreo Chocolate Sandwich Cookies', 'Snacks', 'Oreo'),
+       ('P014', 'Kindle Paperwhite E-reader', 'Electronics', 'Amazon'),
+       ('P015', 'Instant Pot Multi-function Pressure Cooker', 'Home Appliances', 'Instant Pot');
 
 
 
