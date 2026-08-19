@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1540 980" width="100%" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Shopkeeper Agent architecture</title>
+<desc id="svg-desc">Five layers top to bottom: user interaction, API and orchestration, an offline metadata knowledge base build, the online LangGraph query agent, and shared data and infrastructure.</desc>
+
+<defs>
+  <marker id="arr-l1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1E4FBF"/></marker>
+  <marker id="arr-l2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#147A5C"/></marker>
+  <marker id="arr-l3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#B0611A"/></marker>
+  <marker id="arr-l4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6B3FD1"/></marker>
+  <marker id="arr-slate" markerWidth="7" markerHeight="7" refX="5.5" refY="2.75" orient="auto"><path d="M0,0 L5.5,2.75 L0,5.5 Z" fill="#8A93A2"/></marker>
+</defs>
+
+<rect x="0" y="0" width="1540" height="980" fill="#FFFFFF"/>
+
+<!-- Legend -->
+<g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#55606F">
+  <line x1="40" y1="34" x2="68" y2="34" stroke="#55606F" stroke-width="2"/>
+  <text x="74" y="38">control flow</text>
+  <line x1="238" y1="34" x2="266" y2="34" stroke="#8A93A2" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <text x="272" y="38">data / model dependency</text>
+  <line x1="470" y1="34" x2="498" y2="34" stroke="#6B3FD1" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <text x="504" y="38">SQL validation failed (conditional branch)</text>
+</g>
+
+<!-- ===================== L1 User Interaction ===================== -->
+<rect x="20" y="64" width="1500" height="100" rx="14" fill="#E9F0FE" stroke="#C4D6FB"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#1E4FBF">
+  <rect x="40" y="72" width="22" height="18" rx="4" fill="#FFFFFF" stroke="#C4D6FB"/>
+  <text x="51" y="85" text-anchor="middle">01</text>
+</g>
+<text x="74" y="86" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1B2430">User Interaction Layer</text>
+<text x="1480" y="86" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#7C8698">React + Vite</text>
+
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <rect x="40" y="98" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#C4D6FB" stroke-width="1.3"/>
+  <text x="50" y="118" font-size="10.5" font-weight="600" fill="#1E4FBF">React + Vite</text>
+  <text x="50" y="133" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">TypeScript, Tailwind CSS</text>
+
+  <rect x="222" y="98" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#C4D6FB" stroke-width="1.3"/>
+  <text x="232" y="118" font-size="10.5" font-weight="600" fill="#1E4FBF">HTTP Request</text>
+  <text x="232" y="133" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">POST /api/query (fetch)</text>
+
+  <rect x="404" y="98" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#C4D6FB" stroke-width="1.3"/>
+  <text x="414" y="118" font-size="10.5" font-weight="600" fill="#1E4FBF">SSE Stream</text>
+  <text x="414" y="133" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">progress, result, error</text>
+</g>
+
+<!-- ===================== L2 API & Orchestration ===================== -->
+<rect x="20" y="178" width="1500" height="118" rx="14" fill="#E5F6EF" stroke="#B9E7D3"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#147A5C">
+  <rect x="40" y="186" width="22" height="18" rx="4" fill="#FFFFFF" stroke="#B9E7D3"/>
+  <text x="51" y="199" text-anchor="middle">02</text>
+</g>
+<text x="74" y="200" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1B2430">API &amp; Orchestration Layer</text>
+<text x="1480" y="200" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#7C8698">FastAPI</text>
+
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <rect x="40" y="212" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#B9E7D3" stroke-width="1.3"/>
+  <text x="50" y="232" font-size="10.5" font-weight="600" fill="#147A5C">main.py</text>
+  <text x="50" y="247" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">request_id middleware</text>
+
+  <rect x="222" y="212" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#B9E7D3" stroke-width="1.3"/>
+  <text x="232" y="232" font-size="10.5" font-weight="600" fill="#147A5C">query_router.py</text>
+  <text x="232" y="247" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">Pydantic schema + stream</text>
+
+  <rect x="404" y="212" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#B9E7D3" stroke-width="1.3"/>
+  <text x="414" y="232" font-size="10.5" font-weight="600" fill="#147A5C">dependencies.py</text>
+  <text x="414" y="247" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">Client &#8594; Session &#8594; Repo</text>
+
+  <rect x="586" y="212" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#B9E7D3" stroke-width="1.3"/>
+  <text x="596" y="232" font-size="10.5" font-weight="600" fill="#147A5C">QueryService</text>
+  <text x="596" y="247" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">graph.astream &#8594; SSE</text>
+</g>
+<text x="40" y="278" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#7C8698">Request tracing: a ContextVar carries request_id and loguru chains the logs; FastAPI recursively assembles each request&#8217;s Repository and Client.</text>
+
+<!-- ===================== L3 Metadata Knowledge Base Build ===================== -->
+<rect x="20" y="310" width="1500" height="216" rx="14" fill="#FCF0DF" stroke="#F3D19C"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#B0611A">
+  <rect x="40" y="318" width="22" height="18" rx="4" fill="#FFFFFF" stroke="#F3D19C"/>
+  <text x="51" y="331" text-anchor="middle">03</text>
+</g>
+<text x="74" y="332" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1B2430">Metadata Knowledge Base Build</text>
+<text x="1480" y="332" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#7C8698">build_meta_knowledge.py (offline)</text>
+
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <rect x="40" y="393" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#F3D19C" stroke-width="1.3"/>
+  <text x="50" y="413" font-size="10.5" font-weight="600" fill="#B0611A">Warehouse MySQL</text>
+  <text x="50" y="428" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">source fact/dim tables</text>
+
+  <rect x="222" y="393" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#F3D19C" stroke-width="1.3"/>
+  <text x="232" y="413" font-size="10.5" font-weight="600" fill="#B0611A">meta_config.yaml</text>
+  <text x="232" y="428" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">field, metric, sync cfg</text>
+
+  <rect x="404" y="393" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#F3D19C" stroke-width="1.3"/>
+  <text x="414" y="413" font-size="10.5" font-weight="600" fill="#B0611A">MetaKnowledgeService</text>
+  <text x="414" y="428" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">SQLAlchemy + Repository</text>
+
+  <rect x="586" y="344" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#F3D19C" stroke-width="1.3"/>
+  <text x="596" y="362" font-size="10.5" font-weight="600" fill="#B0611A">Meta MySQL</text>
+  <text x="596" y="376" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">field/metric metadata</text>
+
+  <rect x="586" y="396" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#F3D19C" stroke-width="1.3"/>
+  <text x="596" y="414" font-size="10.5" font-weight="600" fill="#B0611A">Qdrant</text>
+  <text x="596" y="428" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">BGE vector writes</text>
+
+  <rect x="586" y="448" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#F3D19C" stroke-width="1.3"/>
+  <text x="596" y="466" font-size="10.5" font-weight="600" fill="#B0611A">Elasticsearch</text>
+  <text x="596" y="480" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">IK tokenizer + index</text>
+</g>
+<text x="40" y="510" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#7C8698">Offline build: reads warehouse table structure and sample values, then writes into Meta MySQL, Qdrant (BGE vectors), and Elasticsearch (IK tokenizer) per meta_config.yaml.</text>
+
+<!-- ===================== L4 LangGraph Query Agent ===================== -->
+<rect x="20" y="540" width="1500" height="280" rx="14" fill="#F0EAFC" stroke="#D6C3F5"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#6B3FD1">
+  <rect x="40" y="548" width="22" height="18" rx="4" fill="#FFFFFF" stroke="#D6C3F5"/>
+  <text x="51" y="561" text-anchor="middle">04</text>
+</g>
+<text x="74" y="562" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1B2430">LangGraph Query Agent</text>
+<text x="1480" y="562" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#7C8698">graph.astream(stream_mode="custom")</text>
+
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <rect x="40" y="687" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="50" y="707" font-size="10.5" font-weight="600" fill="#6B3FD1">extract_keywords</text>
+  <text x="50" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">spaCy NER + noun chunks</text>
+
+  <rect x="222" y="638" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="232" y="656" font-size="10.5" font-weight="600" fill="#6B3FD1">recall_column</text>
+  <text x="232" y="670" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">LLM + BGE + Qdrant</text>
+
+  <rect x="222" y="690" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="232" y="708" font-size="10.5" font-weight="600" fill="#6B3FD1">recall_value</text>
+  <text x="232" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">LLM + ES IK phrase</text>
+
+  <rect x="222" y="742" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="232" y="760" font-size="10.5" font-weight="600" fill="#6B3FD1">recall_metric</text>
+  <text x="232" y="774" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">LLM + BGE + Qdrant</text>
+
+  <rect x="404" y="687" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="414" y="707" font-size="10.5" font-weight="600" fill="#6B3FD1">merge_retrieved_info</text>
+  <text x="414" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">merge + backfill PK/FK</text>
+
+  <rect x="586" y="664" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="596" y="682" font-size="10.5" font-weight="600" fill="#6B3FD1">filter_table</text>
+  <text x="596" y="696" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">LLM filters tables</text>
+
+  <rect x="586" y="716" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="596" y="734" font-size="10.5" font-weight="600" fill="#6B3FD1">filter_metric</text>
+  <text x="596" y="748" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">LLM filters metrics</text>
+
+  <rect x="768" y="687" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="778" y="707" font-size="10.5" font-weight="600" fill="#6B3FD1">add_extra_context</text>
+  <text x="778" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">date + DB dialect info</text>
+
+  <rect x="950" y="687" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="960" y="707" font-size="10.5" font-weight="600" fill="#6B3FD1">generate_sql</text>
+  <text x="960" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">prompt + LLM &#8594; SQL</text>
+
+  <rect x="1132" y="687" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="1142" y="707" font-size="10.5" font-weight="600" fill="#6B3FD1">validate_sql</text>
+  <text x="1142" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">EXPLAIN on DW MySQL</text>
+
+  <rect x="1314" y="687" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="1324" y="707" font-size="10.5" font-weight="600" fill="#6B3FD1">run_sql</text>
+  <text x="1324" y="722" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">executes on DW MySQL</text>
+
+  <rect x="1223" y="574" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#D6C3F5" stroke-width="1.3"/>
+  <text x="1233" y="594" font-size="10.5" font-weight="600" fill="#6B3FD1">correct_sql</text>
+  <text x="1233" y="609" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">LLM repairs SQL error</text>
+</g>
+<text x="40" y="804" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#7C8698">Query path: spaCy extracts keywords first; all three recall nodes and both filter nodes call the LLM before querying Qdrant or Elasticsearch; SQLAlchemy runs EXPLAIN to validate SQL.</text>
+
+<!-- ===================== L5 Data & Infrastructure ===================== -->
+<rect x="20" y="834" width="1500" height="118" rx="14" fill="#EDF0F3" stroke="#CBD3DA"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#45525F">
+  <rect x="40" y="842" width="22" height="18" rx="4" fill="#FFFFFF" stroke="#CBD3DA"/>
+  <text x="51" y="855" text-anchor="middle">05</text>
+</g>
+<text x="74" y="856" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1B2430">Data &amp; Infrastructure</text>
+<text x="1480" y="856" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#7C8698">shared resources</text>
+
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+  <rect x="40" y="868" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#CBD3DA" stroke-width="1.3"/>
+  <text x="50" y="888" font-size="10.5" font-weight="600" fill="#45525F">TEI + BGE</text>
+  <text x="50" y="903" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">bge-large-en-v1.5</text>
+
+  <rect x="222" y="868" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#CBD3DA" stroke-width="1.3"/>
+  <text x="232" y="888" font-size="10.5" font-weight="600" fill="#45525F">Qdrant</text>
+  <text x="232" y="903" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">column + metric vectors</text>
+
+  <rect x="404" y="868" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#CBD3DA" stroke-width="1.3"/>
+  <text x="414" y="888" font-size="10.5" font-weight="600" fill="#45525F">Elasticsearch + IK</text>
+  <text x="414" y="903" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">value_info_index</text>
+
+  <rect x="586" y="868" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#CBD3DA" stroke-width="1.3"/>
+  <text x="596" y="888" font-size="10.5" font-weight="600" fill="#45525F">Meta MySQL ORM</text>
+  <text x="596" y="903" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">SQLAlchemy AsyncSession</text>
+
+  <rect x="768" y="868" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#CBD3DA" stroke-width="1.3"/>
+  <text x="778" y="888" font-size="10.5" font-weight="600" fill="#45525F">LLM (LangChain)</text>
+  <text x="778" y="903" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">OpenAI-compatible API</text>
+
+  <rect x="950" y="868" width="156" height="50" rx="8" fill="#FFFFFF" stroke="#CBD3DA" stroke-width="1.3"/>
+  <text x="960" y="888" font-size="10.5" font-weight="600" fill="#45525F">DW MySQL</text>
+  <text x="960" y="903" font-size="9.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#55606F">query execution target</text>
+</g>
+<text x="40" y="936" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#7C8698">Infrastructure runs via docker/docker-compose.yaml (MySQL, Elasticsearch, Qdrant, TEI); backend managed with uv, frontend with pnpm.</text>
+
+<!-- ===================== Wires ===================== -->
+<g fill="none" stroke-linecap="round">
+  <!-- L1 internal -->
+  <path d="M196,123 L222,123" stroke="#1E4FBF" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l1)"/>
+  <!-- L1 -> L2 -->
+  <path d="M300,148 L300,171 L30,171 L30,237 L40,237" stroke="#2F6FED" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l1)"/>
+
+  <!-- L2 internal -->
+  <path d="M196,237 L222,237" stroke="#147A5C" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l2)"/>
+  <path d="M378,237 L404,237" stroke="#147A5C" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l2)"/>
+  <path d="M560,237 L586,237" stroke="#147A5C" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l2)"/>
+
+  <!-- L2 -> L4 kickoff: leaves QueryService's right edge at 30% height, clears the row before turning, then rides the left margin down -->
+  <path d="M742,227 L760,227 L760,266 L34,266 L34,712 L40,712" stroke="#6B3FD1" stroke-width="1.7" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <!-- L4 -> L2 -> L1 SSE return: enters QueryService's right edge at 70% height, separated from the kickoff line above -->
+  <path d="M1470,712 L1500,712 L1500,247 L742,247" stroke="#1E4FBF" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.75" marker-end="url(#arr-l1)"/>
+  <path d="M664,212 L664,171 L482,171 L482,148" stroke="#1E4FBF" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.75" marker-end="url(#arr-l1)"/>
+
+  <!-- L3 internal -->
+  <path d="M196,418 L222,418" stroke="#B0611A" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l3)"/>
+  <path d="M378,418 L404,418" stroke="#B0611A" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l3)"/>
+  <path d="M560,418 C573,418 573,366 586,366" stroke="#B0611A" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l3)"/>
+  <path d="M560,418 L586,418" stroke="#B0611A" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l3)"/>
+  <path d="M560,418 C573,418 573,470 586,470" stroke="#B0611A" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l3)"/>
+
+  <!-- L4 internal control flow -->
+  <path d="M196,712 C209,712 209,660 222,660" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M196,712 L222,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M196,712 C209,712 209,764 222,764" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+
+  <path d="M378,660 C391,660 391,712 404,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M378,712 L404,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M378,764 C391,764 391,712 404,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+
+  <path d="M560,712 C573,712 573,686 586,686" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M560,712 C573,712 573,738 586,738" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+
+  <path d="M742,686 C755,686 755,712 768,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M742,738 C755,738 755,712 768,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+
+  <path d="M924,712 L950,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M1106,712 L1132,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M1288,712 L1314,712" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+
+  <path d="M1210,687 C1210,655 1301,655 1301,624" stroke="#6B3FD1" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.85" marker-end="url(#arr-l4)"/>
+  <path d="M1301,624 C1301,655 1392,655 1392,687" stroke="#6B3FD1" stroke-width="1.6" opacity="0.85" marker-end="url(#arr-l4)"/>
+
+  <!-- L4 -> L5 dependencies: recall_column and recall_metric each route through the side corridors
+       (x~205 left of the recall column, x~391/395 right of it) so they clear the recall_value /
+       recall_metric card bodies and labels instead of cutting through them; recall_value exits
+       from its own right edge into the same right corridor. -->
+  <path d="M222,645 C205,645 205,850 160,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M378,645 C395,645 395,850 340,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M378,700 C391,700 391,850 482,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M280,786 C280,830 118,830 118,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M320,786 L320,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M482,737 C482,800 664,800 664,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M1028,737 C1028,800 846,800 846,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M1210,737 C1210,800 1028,800 1028,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+  <path d="M1392,737 C1392,800 1052,800 1052,868" stroke="#8A93A2" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65" marker-end="url(#arr-slate)"/>
+</g>
+
+<!-- Wire labels -->
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">
+  <text x="90" y="535" text-anchor="middle" fill="#6B3FD1">kicks off graph.astream</text>
+  <text x="573" y="166" text-anchor="middle" fill="#1E4FBF">SSE streams back</text>
+  <text x="1301" y="712" text-anchor="middle" fill="#6B3FD1">passes</text>
+  <text x="1255" y="648" text-anchor="middle" fill="#6B3FD1">SQL error</text>
+</g>
+</svg>
