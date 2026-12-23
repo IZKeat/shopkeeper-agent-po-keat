@@ -43,7 +43,7 @@ The obvious shortcut — handing the entire schema to an LLM and letting it figu
 
 - **A self-correcting SQL validation loop.** Generated SQL isn't executed blindly — it's first validated with `EXPLAIN` against the warehouse. If that fails, the specific error message is fed back to the LLM to regenerate the query, so most failures self-heal without the user ever seeing them.
 
-- **Two-stage filtering keeps noise out of SQL generation.** The three parallel recall nodes (column/value/metric) tend to return a broad candidate set. `filter_table` and `filter_metric` have the LLM narrow that set down before generation — in practice, a recall result full of loosely related fields collapses down to just the relevant ones after this step, and SQL accuracy improves noticeably as a result.
+- **Two-stage filtering keeps noise out of SQL generation.** The three parallel recall nodes (column/value/metric) tend to return a broad candidate set. `filter_table` and `filter_metric` have the LLM narrow that set down before generation — in practice, a recall result full of loosely related fields collapses down to just the relevant ones after this step.
 
 - **Node-level progress instead of a black-box spinner.** Every LangGraph node streams its own progress via `stream_writer`, forwarded to the frontend as SSE events (`progress` / `result` / `error`). Users see each step as it happens — recalling fields, generating SQL — rather than waiting on a single opaque request, and even mid-stream failures arrive as a friendly SSE message instead of a raw HTTP error.
 
