@@ -41,7 +41,7 @@ The obvious shortcut — handing the entire schema to an LLM and letting it figu
 
 - **Precise retrieval, not a full schema dump.** Instead of handing the LLM the entire warehouse schema, the system first retrieves only the fields, metrics, and values relevant to the question via Qdrant (BGE vector search) and Elasticsearch (IK tokenized phrase match). This removes the root cause of hallucinated field values, and keeps the context from ballooning as the warehouse grows.
 
-- **A self-correcting SQL validation loop.** Generated SQL isn't executed blindly — it's first validated with `EXPLAIN` against the warehouse. If that fails, the specific error message is fed back to the LLM to regenerate the query, so most failures self-heal without the user ever seeing them.
+- **A self-correcting SQL validation loop.** Generated SQL isn't executed blindly — it's first validated with `EXPLAIN` against the warehouse. If that fails, the specific error message is fed back to the LLM to regenerate the query, so the query gets one correction attempt before it runs.
 
 - **Two-stage filtering keeps noise out of SQL generation.** The three parallel recall nodes (column/value/metric) tend to return a broad candidate set. `filter_table` and `filter_metric` have the LLM narrow that set down before generation — in practice, a recall result full of loosely related fields collapses down to just the relevant ones after this step.
 
@@ -109,7 +109,7 @@ it needs — was the first thing considered.
 context balloons, the model's attention dilutes across irrelevant tables, and it starts
 hallucinating field names/values or drifting off the actual question.
 
-**Consequences.** Query accuracy no longer degrades as the warehouse grows, at the cost of needing
+**Consequences.** The context sent to the LLM stays small as the warehouse grows, at the cost of needing
 a retrieval layer (Qdrant/ES) and an offline indexing step (see KDD-5) that a full-schema approach
 wouldn't require.
 
@@ -127,7 +127,7 @@ the specific error message; the corrected SQL then goes to `run_sql` directly.
 after-the-fact: rejected because it's more expensive to fail late, and a raw DB error is a worse
 signal to feed back to the LLM than a targeted `EXPLAIN` error.
 
-**Consequences.** Most syntactic/reference errors self-heal before they reach real execution.
+**Consequences.** Syntactic/reference errors get one correction attempt before real execution.
 
 **Known limitation.** This is a *single-shot* correction, not a retry loop: `correct_sql`'s output
 goes straight to `run_sql` (`app/agent/graph.py`) without a second `EXPLAIN` pass. If the LLM's
@@ -149,7 +149,7 @@ actually relevant to the question, before `generate_sql` ever sees it.
 `generate_sql`: rejected — noisy context degrades SQL accuracy the same way a full schema dump
 does (see KDD-1), just at a smaller scale.
 
-**Consequences.** One extra LLM round-trip per query, in exchange for measurably cleaner
+**Consequences.** One extra LLM round-trip per query, in exchange for cleaner
 generation context.
 
 ### KDD-4: Node-level SSE progress instead of a single response
